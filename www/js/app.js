@@ -828,6 +828,18 @@
     if (state.dtCurrentData && window.DFWolDailyText) {
       window.DFWolDailyText.syncWithCapacitorNativeWidget(state.dtCurrentData, getEffectiveWidgetSettings());
     }
+    // Les filtres de verre dépendent du mode clair/sombre.
+    window.DFWolLiquidGlass?.refreshLiquidGlass?.();
+  }
+
+  /**
+   * Applique le style d'interface (Liquid Glass par défaut, Classique JW.org en option).
+   */
+  function applyUiStyle(style) {
+    const next = window.DFWolUiStyle ? window.DFWolUiStyle.apply(style) : "glass";
+    const uiSel = document.getElementById("settings-ui-style-select");
+    if (uiSel) uiSel.value = next;
+    return next;
   }
 
   function updateGlobalLanguage(newLang) {
@@ -1699,7 +1711,8 @@
       { label: "🎶 Listes de lecture", fn: () => switchTab("study", { studySubtab: "playlists" }) },
       { label: "🕒 Historique de lecture complet", fn: () => window.DFWolStudy && window.DFWolStudy.openHistoryDrawer() },
       { label: "🌍 Basculer FR ↔ EN", fn: () => updateGlobalLanguage(state.lang === "fr" ? "en" : "fr") },
-      { label: "🌓 Thème Clair / Sombre", fn: () => applyTheme(state.theme === "dark" ? "light" : "dark") }
+      { label: "🌓 Thème Clair / Sombre", fn: () => applyTheme(state.theme === "dark" ? "light" : "dark") },
+      { label: "🫧 Style Liquid Glass ↔ Classique", fn: () => applyUiStyle(window.DFWolUiStyle && window.DFWolUiStyle.get() === "glass" ? "classic" : "glass") }
     ];
 
     let selectedIdx = 0;
@@ -2906,6 +2919,10 @@
 
     // Paramètres généraux, Export complet JSON & TXT + Import
     document.getElementById("settings-theme-select")?.addEventListener("change", (e) => applyTheme(e.target.value));
+    document.getElementById("settings-ui-style-select")?.addEventListener("change", (e) => {
+      const applied = applyUiStyle(e.target.value);
+      showToast(applied === "glass" ? "Style Liquid Glass activé." : "Style Classique JW.org activé.");
+    });
     document.getElementById("settings-lang-select")?.addEventListener("change", (e) => updateGlobalLanguage(e.target.value));
     const skipRefsCb = document.getElementById("settings-tts-skip-refs");
     if (skipRefsCb && window.DFWolAudio) {
@@ -3040,6 +3057,7 @@
         exportedAt: new Date().toISOString(),
         app: "DFWol",
         state,
+        uiStyle: window.DFWolUiStyle ? window.DFWolUiStyle.get() : "glass",
         publicationAnswers: collectAnswers(),
         highlights: readRaw("dfwol_highlights_v1", []),
         tags: readRaw("dfwol_tags_v1", []),
@@ -3087,6 +3105,7 @@
           if (Array.isArray(imp.savedSearches)) state.savedSearches = imp.savedSearches;
           if (imp.readingProgress) state.readingProgress = imp.readingProgress;
           if (imp.theme) applyTheme(imp.theme);
+          if (imp.uiStyle || raw.uiStyle) applyUiStyle(imp.uiStyle || raw.uiStyle);
           if (imp.lang) updateGlobalLanguage(imp.lang);
           if (raw.publicationAnswers && typeof raw.publicationAnswers === "object") {
             Object.entries(raw.publicationAnswers).forEach(([k, v]) => {
@@ -3214,6 +3233,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     loadPersistedState();
     applyTheme(state.theme);
+    applyUiStyle(window.DFWolUiStyle ? window.DFWolUiStyle.get() : "glass");
 
     // Sync UI initial state
     const dmSel = document.getElementById("widget-display-mode");

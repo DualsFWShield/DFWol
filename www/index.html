@@ -1,7 +1,23 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light">
+<html lang="fr" data-theme="light" data-ui-style="glass">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    /* Applique le thème et le style d'interface avant le premier rendu (anti-flash). */
+    (function () {
+      try {
+        var raw = localStorage.getItem("dfwol_studio_state_v3");
+        if (raw) {
+          var saved = JSON.parse(raw);
+          if (saved && (saved.theme === "light" || saved.theme === "dark")) {
+            document.documentElement.setAttribute("data-theme", saved.theme);
+          }
+        }
+        var ui = localStorage.getItem("dfwol_ui_style");
+        document.documentElement.setAttribute("data-ui-style", ui === "classic" ? "classic" : "glass");
+      } catch (e) {}
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#4a6da7" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -22,6 +38,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/liquid-glass.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">Aller au contenu principal</a>
@@ -1178,6 +1195,13 @@
                   </select>
                 </div>
                 <div class="form-group">
+                  <label for="settings-ui-style-select">Style d'interface</label>
+                  <select id="settings-ui-style-select" class="select-input">
+                    <option value="glass">Liquid Glass (Apple) — verre</option>
+                    <option value="classic">Classique JW.org — opaque</option>
+                  </select>
+                </div>
+                <div class="form-group">
                   <label for="settings-lang-select">Langue d'étude</label>
                   <select id="settings-lang-select" class="select-input">
                     <option value="fr">Français</option>
@@ -1791,6 +1815,8 @@
   <script src="js/daily-text-widget.js"></script>
   <script src="js/study-workspace.js"></script>
   <script src="js/spiritual-brother.js"></script>
+  <script src="js/liquid-glass.js"></script>
+  <script src="js/ui-style.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,537 @@
+/* ==========================================================================
+   DFWol — Thème « Liquid Glass » (Apple iOS 26 / macOS Tahoe)
+   --------------------------------------------------------------------------
+   Règles appliquées :
+     • Le verre reste dans la COUCHE CONTRÔLES / NAVIGATION :
+       en-tête, navigation, lecteur audio, modales, menus, notifications.
+     • Le CONTENU (cartes, articles, lecteur, résultats) reste opaque et
+       prioritaire — jamais de fond en verre.
+     • Pas de verre sur verre : les surfaces internes d'un panneau de verre
+       restent mates.
+     • Teinte réservée aux actions importantes (action principale, onglet actif).
+     • Géométrie concentrique : les rayons internes dérivent du rayon parent.
+     • Respecte Réduire la transparence, Augmenter le contraste, Réduire les
+       animations.
+   Le thème d'origine reste disponible via data-ui-style="classic".
+   ========================================================================== */
+
+html[data-ui-style="glass"] {
+  /* --- Géométrie concentrique ------------------------------------------- */
+  --lg-radius-xl: 28px;
+  --lg-radius-lg: 20px;
+  --lg-radius-md: 14px;
+  --lg-gap: 6px;
+  /* rayon d'un élément imbriqué = rayon parent - gouttière */
+  --lg-radius-concentric: calc(var(--lg-radius-lg) - var(--lg-gap));
+
+  /* --- Surfaces (thème clair) ------------------------------------------- */
+  --lg-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.64) 100%);
+  --lg-surface-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.64) 100%);
+  --lg-surface-control: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
+  --lg-nested-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.34) 100%);
+  --lg-nav-surface: linear-gradient(160deg, rgba(44, 44, 46, 0.88) 0%, rgba(24, 24, 27, 0.76) 100%);
+  --lg-dark-surface: linear-gradient(160deg, rgba(32, 34, 40, 0.84) 0%, rgba(16, 18, 22, 0.74) 100%);
+
+  --lg-border: rgba(255, 255, 255, 0.76);
+  --lg-border-strong: rgba(255, 255, 255, 0.94);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 0 3px rgba(255, 255, 255, 0.55);
+  --lg-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
+  --lg-shadow-strong: 0 22px 54px rgba(15, 23, 42, 0.2), 0 4px 12px rgba(15, 23, 42, 0.08);
+  --lg-blur: blur(22px) saturate(180%) brightness(1.04);
+  --lg-content-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 22px rgba(15, 23, 42, 0.05);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] {
+  --lg-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(9, 11, 16, 0.46) 55%, rgba(255, 255, 255, 0.07) 100%);
+  --lg-surface-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(9, 11, 16, 0.58) 100%);
+  --lg-surface-control: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+  --lg-nested-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --lg-nav-surface: linear-gradient(160deg, rgba(38, 40, 46, 0.86) 0%, rgba(16, 18, 24, 0.78) 100%);
+  --lg-dark-surface: linear-gradient(160deg, rgba(30, 33, 40, 0.84) 0%, rgba(12, 14, 19, 0.76) 100%);
+
+  --lg-border: rgba(255, 255, 255, 0.24);
+  --lg-border-strong: rgba(255, 255, 255, 0.42);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 0 3px rgba(250, 250, 250, 0.24);
+  --lg-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
+  --lg-shadow-strong: 0 26px 64px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.4);
+  --lg-blur: blur(22px) saturate(190%) brightness(1.06);
+  --lg-content-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 10px 26px rgba(0, 0, 0, 0.34);
+}
+
+/* --------------------------------------------------------------------------
+   Fond ambiant : donne de la matière à réfracter au verre.
+   (Le contenu reste opaque : ce halo n'est visible qu'autour des surfaces.)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] {
+  background-color: var(--bg-app);
+}
+
+html[data-ui-style="glass"] body {
+  background-color: transparent;
+}
+
+html[data-ui-style="glass"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(ellipse 62% 48% at 8% 2%, color-mix(in srgb, var(--jw-blue) 26%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 44% at 94% 10%, color-mix(in srgb, var(--jwl-purple) 22%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 46% at 16% 96%, color-mix(in srgb, var(--jw-blue) 18%, transparent) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 40% at 86% 92%, color-mix(in srgb, var(--accent-amber) 14%, transparent) 0%, transparent 74%);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] body::before {
+  background-image:
+    radial-gradient(ellipse 62% 48% at 8% 2%, rgba(74, 109, 167, 0.32) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 44% at 94% 10%, rgba(91, 70, 130, 0.3) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 46% at 16% 96%, rgba(74, 109, 167, 0.2) 0%, transparent 72%),
+    radial-gradient(ellipse 50% 40% at 86% 92%, rgba(236, 179, 104, 0.12) 0%, transparent 74%);
+}
+
+/* --------------------------------------------------------------------------
+   1. EN-TÊTE — barre flottante en verre (couche contrôle)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .jw-site-header {
+  background: transparent;
+  box-shadow: none;
+  padding-top: 10px;
+}
+
+html[data-ui-style="glass"] .jw-header-top-wrap {
+  width: min(1380px, calc(100% - 20px));
+  margin: 0 auto;
+  border: 1px solid var(--lg-border);
+  border-radius: 999px;
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+html[data-ui-style="glass"] .jw-header-top {
+  padding: 0.5rem 0.95rem;
+}
+
+/* Contrôles internes : mat, jamais en verre (pas de verre sur verre). */
+html[data-ui-style="glass"] .omnibar {
+  background: var(--lg-surface-control);
+  border-color: var(--lg-border);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+html[data-ui-style="glass"] .omnibar:focus-within {
+  border-color: var(--jw-blue);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jw-blue) 24%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+html[data-ui-style="glass"] .jw-search-submit {
+  border-radius: 999px;
+  margin: 3px;
+  padding: 0.5rem 0.85rem;
+}
+
+html[data-ui-style="glass"] .lang-toggle-group {
+  border-radius: 999px;
+  border-color: var(--lg-border);
+  background: var(--lg-surface-control);
+  overflow: hidden;
+}
+
+html[data-ui-style="glass"] .lang-toggle-btn {
+  background: transparent;
+}
+
+html[data-ui-style="glass"] .lang-toggle-btn.active {
+  background: var(--jw-blue);
+}
+
+/* --------------------------------------------------------------------------
+   2. NAVIGATION PRINCIPALE — barre flottante (verre sombre, identité JW.org)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .jw-primary-nav {
+  width: min(1380px, calc(100% - 20px));
+  margin: 8px auto 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: var(--lg-nav-surface);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.24);
+  overflow: hidden;
+}
+
+html[data-ui-style="glass"] .jw-primary-nav-inner {
+  padding: 4px 8px;
+  gap: 0.6rem;
+}
+
+html[data-ui-style="glass"] .jw-nav-tabs {
+  gap: 2px;
+  padding: 2px;
+}
+
+html[data-ui-style="glass"] .jw-nav-item {
+  border-bottom: none;
+  border-radius: 999px;
+  margin: 2px 0;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+html[data-ui-style="glass"] .jw-nav-item:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Teinte réservée à l'onglet actif (état important). */
+html[data-ui-style="glass"] .jw-nav-item.active {
+  background: rgba(255, 255, 255, 0.16);
+  border-bottom-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+html[data-ui-style="glass"] .jw-quick-link {
+  border-radius: 999px;
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+/* --------------------------------------------------------------------------
+   3. LECTEUR AUDIO — barre flottante (couche contrôle)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .global-audio-bar {
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  background: var(--lg-dark-surface);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.34);
+  overflow: hidden;
+}
+
+@media (min-width: 681px) {
+  html[data-ui-style="glass"] .global-audio-bar {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(1380px, calc(100% - 24px));
+  }
+}
+
+html[data-ui-style="glass"] .audio-pill-btn {
+  border-radius: 999px;
+}
+
+html[data-ui-style="glass"] .audio-play-fab {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px rgba(74, 109, 167, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   4. MODALES & PALETTE — verre de niveau « boîte de dialogue »
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .modal-backdrop {
+  background: rgba(10, 14, 24, 0.42);
+  /* Pas de flou sur le voile : évite le verre sur verre. */
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="glass"] .peek-modal,
+html[data-ui-style="glass"] .cmd-palette-modal {
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border-strong);
+  border-radius: var(--lg-radius-xl);
+  box-shadow: var(--lg-specular), var(--lg-shadow-strong);
+}
+
+html[data-ui-style="glass"] .peek-header,
+html[data-ui-style="glass"] .cmd-palette-header {
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Éléments internes d'une modale en verre : mats (concentriques). */
+html[data-ui-style="glass"] .cmd-item {
+  border-radius: var(--lg-radius-concentric);
+}
+
+html[data-ui-style="glass"] .cmd-item:hover {
+  background: var(--lg-surface-control);
+}
+
+/* --------------------------------------------------------------------------
+   5. MENUS, INFOBULLES, BARRES D'OUTILS — couche contrôle flottante
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .jwl-context-menu,
+html[data-ui-style="glass"] .dfwol-hover-popover,
+html[data-ui-style="glass"] .text-selection-toolbar,
+html[data-ui-style="glass"] .in-reader-find-bar,
+html[data-ui-style="glass"] .audio-queue-drawer,
+html[data-ui-style="glass"] .global-study-panel {
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius-lg);
+  box-shadow: var(--lg-specular), var(--lg-shadow-strong);
+}
+
+html[data-ui-style="glass"] .text-selection-toolbar,
+html[data-ui-style="glass"] .in-reader-find-bar {
+  border-radius: 999px;
+}
+
+/* Le panneau d'étude occupe tout le bord : rayon uniquement côté gauche.
+   Surface un peu plus dense pour rester lisible au-dessus du contenu. */
+html[data-ui-style="glass"] .global-study-panel {
+  border-radius: var(--lg-radius-xl) 0 0 var(--lg-radius-xl);
+  border-right: none;
+  background-image: var(--lg-surface-strong);
+  background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
+}
+
+/* La bulle de voix est imbriquée dans la barre audio : surface mate. */
+html[data-ui-style="glass"] .audio-voice-popover {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--lg-radius-lg);
+  box-shadow: var(--lg-shadow-strong);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="glass"] .audio-queue-item {
+  border-radius: var(--lg-radius-concentric);
+}
+
+/* Action principale flottante : seule surface teintée de la page. */
+html[data-ui-style="glass"] .jwl-gem-fab {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 26px rgba(71, 52, 110, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   6. NOTIFICATIONS — verre fin
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .toast {
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  color: var(--text-primary);
+  border: 1px solid var(--lg-border);
+  border-left: 3px solid var(--jw-blue);
+  border-radius: 16px;
+  box-shadow: var(--lg-specular), var(--lg-shadow);
+}
+
+/* --------------------------------------------------------------------------
+   7. COUCHE CONTENU — opaque, prioritaire, jamais en verre
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--lg-radius-lg);
+  box-shadow: var(--lg-content-shadow);
+}
+
+html[data-ui-style="glass"] .btn-secondary,
+html[data-ui-style="glass"] .btn-ghost,
+html[data-ui-style="glass"] .btn-icon,
+html[data-ui-style="glass"] .btn-icon-xs,
+html[data-ui-style="glass"] .btn-icon-mini,
+html[data-ui-style="glass"] .pill-btn {
+  border-radius: 999px;
+}
+
+html[data-ui-style="glass"] .btn-primary {
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px rgba(74, 109, 167, 0.28);
+}
+
+html[data-ui-style="glass"] .select-input,
+html[data-ui-style="glass"] .text-input,
+html[data-ui-style="glass"] .textarea-input,
+html[data-ui-style="glass"] .date-input {
+  border-radius: var(--lg-radius-md);
+}
+
+/* --------------------------------------------------------------------------
+   8. MOBILE (≤ 680 px) — barre inférieure flottante
+   -------------------------------------------------------------------------- */
+@media (max-width: 680px) {
+  html[data-ui-style="glass"] .jw-site-header {
+    padding-top: 8px;
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap {
+    width: calc(100% - 16px);
+    border-radius: 22px;
+  }
+
+  html[data-ui-style="glass"] .mobile-bottom-nav {
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    min-height: 58px;
+    padding: 4px 6px;
+    border: 1px solid var(--lg-border);
+    border-top: 1px solid var(--lg-border);
+    border-radius: 999px;
+    background: var(--lg-surface-strong);
+    backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+    -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+    box-shadow: var(--lg-specular), var(--lg-shadow);
+  }
+
+  html[data-theme="dark"][data-ui-style="glass"] .mobile-bottom-nav {
+    background: var(--lg-surface-strong);
+    border-color: var(--lg-border);
+  }
+
+  html[data-ui-style="glass"] .mbn-item {
+    border-radius: 999px;
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  html[data-ui-style="glass"] .mbn-item.active {
+    background: var(--lg-surface-control);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  html[data-ui-style="glass"] .global-audio-bar {
+    left: 10px;
+    right: 10px;
+    bottom: calc(78px + env(safe-area-inset-bottom));
+    transform: none;
+    width: auto;
+    border-radius: 20px;
+  }
+
+  html[data-ui-style="glass"] .audio-queue-drawer {
+    bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+
+  /* Dégage la barre flottante + le lecteur audio. */
+  html[data-ui-style="glass"] .content-container {
+    padding-bottom: calc(6.2rem + env(safe-area-inset-bottom));
+  }
+
+  html[data-ui-style="glass"] body.has-audio-bar .content-container {
+    padding-bottom: calc(10.6rem + env(safe-area-inset-bottom));
+  }
+
+  html[data-ui-style="glass"] .toast-container {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  html[data-ui-style="glass"] body.has-audio-bar .toast-container {
+    bottom: calc(172px + env(safe-area-inset-bottom));
+  }
+
+  html[data-ui-style="glass"] .jwl-gem-fab {
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+
+  html[data-ui-style="glass"] body.has-audio-bar .jwl-gem-fab {
+    bottom: calc(154px + env(safe-area-inset-bottom));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   9. ACCESSIBILITÉ & PERFORMANCE
+   -------------------------------------------------------------------------- */
+
+/* Réduire la transparence : surfaces opaques, aucun flou. */
+@media (prefers-reduced-transparency: reduce) {
+  /* [data-theme] est présent quel que soit le thème : même spécificité que le
+     bloc sombre plus haut, mais déclaré après, donc prioritaire. */
+  html[data-theme][data-ui-style="glass"] {
+    --lg-surface: var(--bg-card);
+    --lg-surface-strong: var(--bg-card);
+    --lg-surface-control: var(--bg-card-elevated);
+    --lg-nested-surface: var(--bg-card-elevated);
+    --lg-nav-surface: var(--bg-nav);
+    --lg-dark-surface: var(--bg-nav);
+    --lg-blur: none;
+  }
+
+  html[data-ui-style="glass"] body::before {
+    display: none;
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap,
+  html[data-ui-style="glass"] .jw-primary-nav,
+  html[data-ui-style="glass"] .global-audio-bar,
+  html[data-ui-style="glass"] .mobile-bottom-nav,
+  html[data-ui-style="glass"] .peek-modal,
+  html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .toast,
+  html[data-ui-style="glass"] .jwl-context-menu,
+  html[data-ui-style="glass"] .dfwol-hover-popover,
+  html[data-ui-style="glass"] .text-selection-toolbar,
+  html[data-ui-style="glass"] .in-reader-find-bar,
+  html[data-ui-style="glass"] .audio-queue-drawer,
+  html[data-ui-style="glass"] .global-study-panel {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+/* Augmenter le contraste : bordures franches, moins de translucidité. */
+@media (prefers-contrast: more) {
+  html[data-theme][data-ui-style="glass"] {
+    --lg-surface: var(--bg-card);
+    --lg-surface-strong: var(--bg-card);
+    --lg-surface-control: var(--bg-card-elevated);
+    --lg-nav-surface: var(--bg-nav);
+    --lg-dark-surface: var(--bg-nav);
+    --lg-border: var(--border-input);
+    --lg-border-strong: var(--text-secondary);
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap,
+  html[data-ui-style="glass"] .mobile-bottom-nav,
+  html[data-ui-style="glass"] .peek-modal,
+  html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .toast,
+  html[data-ui-style="glass"] .jwl-context-menu,
+  html[data-ui-style="glass"] .dfwol-hover-popover,
+  html[data-ui-style="glass"] .text-selection-toolbar,
+  html[data-ui-style="glass"] .in-reader-find-bar,
+  html[data-ui-style="glass"] .audio-queue-drawer,
+  html[data-ui-style="glass"] .global-study-panel {
+    border-width: 2px;
+  }
+}
+
+/* Réduire les animations : aucune transition sur la couche verre. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-ui-style="glass"] .jw-header-top-wrap,
+  html[data-ui-style="glass"] .jw-primary-nav,
+  html[data-ui-style="glass"] .jw-nav-item,
+  html[data-ui-style="glass"] .mobile-bottom-nav,
+  html[data-ui-style="glass"] .mbn-item,
+  html[data-ui-style="glass"] .global-audio-bar,
+  html[data-ui-style="glass"] .jwl-context-menu,
+  html[data-ui-style="glass"] .dfwol-hover-popover {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Appareils modestes : flou réduit pour préserver la fluidité. */
+html.lg-low-end[data-ui-style="glass"] {
+  --lg-blur: blur(16px) saturate(160%);
+}
+
+html.lg-low-end[data-ui-style="glass"] body::before {
+  opacity: 0.6;
+}
