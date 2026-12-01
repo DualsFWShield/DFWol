@@ -1,66 +1,159 @@
 /* ==========================================================================
-   DFWol — Thème « Liquid Glass » (Apple iOS 26 / macOS Tahoe)
+   DFWol — Thème « Liquid Glass » (Apple iOS 26 / macOS Tahoe HIG)
    --------------------------------------------------------------------------
    Règles appliquées :
-     • Le verre reste dans la COUCHE CONTRÔLES / NAVIGATION :
-       en-tête, navigation, lecteur audio, modales, menus, notifications.
-     • Le CONTENU (cartes, articles, lecteur, résultats) reste opaque et
-       prioritaire — jamais de fond en verre.
-     • Pas de verre sur verre : les surfaces internes d'un panneau de verre
-       restent mates.
-     • Teinte réservée aux actions importantes (action principale, onglet actif).
-     • Géométrie concentrique : les rayons internes dérivent du rayon parent.
-     • Respecte Réduire la transparence, Augmenter le contraste, Réduire les
-       animations.
-   Le thème d'origine reste disponible via data-ui-style="classic".
+     • Trois niveaux de matériau (Clair & Sombre) :
+       1. Regular Liquid Glass : barres, modales, tiroirs, barres d'outils.
+       2. Clear Liquid Glass   : pilules ultra-transparentes sur médias/héros.
+       3. Tinted Liquid Glass  : actions principales & onglets actifs.
+     • Couche CONTENU (.card, versets, articles, prose) opaque, jamais en verre.
+     • Pas de verre sur verre : les contrôles imbriqués restent mats avec
+       rayons concentriques (calc(rayon parent - gouttière)).
+     • Reflet spéculaire dynamique (--lg-mx / --lg-my + .lg-pointer-active),
+       en-tête flottant réactif au défilement (html.lg-scrolled), et pilule
+       fluide (.lg-pill-track / .lg-sliding-pill).
+     • Respecte prefers-reduced-transparency, prefers-contrast,
+       prefers-reduced-motion et html.lg-low-end.
+   Le thème d'origine reste intact via data-ui-style="classic".
    ========================================================================== */
 
 html[data-ui-style="glass"] {
-  /* --- Géométrie concentrique ------------------------------------------- */
+  /* --- Géométrie concentrique & ressorts Apple --------------------------- */
   --lg-radius-xl: 28px;
   --lg-radius-lg: 20px;
   --lg-radius-md: 14px;
   --lg-gap: 6px;
-  /* rayon d'un élément imbriqué = rayon parent - gouttière */
   --lg-radius-concentric: calc(var(--lg-radius-lg) - var(--lg-gap));
+  --lg-radius-xl-concentric: calc(var(--lg-radius-xl) - 10px);
+  --lg-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
-  /* --- Surfaces (thème clair) ------------------------------------------- */
-  --lg-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.46) 55%, rgba(255, 255, 255, 0.64) 100%);
-  --lg-surface-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.64) 100%);
-  --lg-surface-control: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.48) 100%);
-  --lg-nested-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.64) 0%, rgba(255, 255, 255, 0.34) 100%);
-  --lg-nav-surface: linear-gradient(160deg, rgba(44, 44, 46, 0.88) 0%, rgba(24, 24, 27, 0.76) 100%);
-  --lg-dark-surface: linear-gradient(160deg, rgba(32, 34, 40, 0.84) 0%, rgba(16, 18, 22, 0.74) 100%);
+  /* --- États dynamiques pilotés par js/liquid-glass.js ------------------- */
+  --lg-scroll-progress: 0;
+  --lg-mx: 22%;
+  --lg-my: 10%;
 
-  --lg-border: rgba(255, 255, 255, 0.76);
-  --lg-border-strong: rgba(255, 255, 255, 0.94);
-  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 0 3px rgba(255, 255, 255, 0.55);
-  --lg-shadow: 0 10px 30px rgba(15, 23, 42, 0.14), 0 2px 8px rgba(15, 23, 42, 0.06);
-  --lg-shadow-strong: 0 22px 54px rgba(15, 23, 42, 0.2), 0 4px 12px rgba(15, 23, 42, 0.08);
-  --lg-blur: blur(22px) saturate(180%) brightness(1.04);
-  --lg-content-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 22px rgba(15, 23, 42, 0.05);
+  /* --- 1. Regular Liquid Glass (thème clair) ----------------------------- */
+  --lg-surface: radial-gradient(120% 90% at 18% -20%, rgba(255, 255, 255, 0.72), transparent 62%),
+    linear-gradient(155deg,
+      color-mix(in srgb, var(--jw-blue) 5%, rgba(255, 255, 255, 0.54)) 0%,
+      color-mix(in srgb, var(--jw-blue) 10%, rgba(255, 255, 255, 0.2)) 52%,
+      color-mix(in srgb, var(--jwl-purple) 7%, rgba(255, 255, 255, 0.36)) 100%);
+  --lg-surface-strong: radial-gradient(120% 100% at 16% -30%, rgba(255, 255, 255, 0.84), transparent 60%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--jw-blue) 4%, rgba(255, 255, 255, 0.66)) 0%,
+      color-mix(in srgb, var(--jw-blue) 9%, rgba(255, 255, 255, 0.28)) 48%,
+      color-mix(in srgb, var(--jwl-purple) 6%, rgba(255, 255, 255, 0.46)) 100%);
+  --lg-surface-toolbar: radial-gradient(120% 90% at 14% -25%, rgba(255, 255, 255, 0.74), transparent 62%),
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--bg-card) 66%, transparent) 0%,
+      color-mix(in srgb, var(--jw-blue) 8%, rgba(255, 255, 255, 0.44)) 100%);
+  --lg-surface-control: linear-gradient(180deg,
+      color-mix(in srgb, var(--jw-blue) 6%, rgba(255, 255, 255, 0.62)) 0%,
+      color-mix(in srgb, var(--jw-blue) 10%, rgba(255, 255, 255, 0.28)) 100%);
+  --lg-nested-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.64) 0%, rgba(248, 250, 252, 0.42) 100%);
+  --lg-nav-surface: radial-gradient(120% 160% at 22% -60%, rgba(255, 255, 255, 0.24), transparent 58%),
+    linear-gradient(160deg, rgba(48, 50, 56, 0.84) 0%, rgba(20, 22, 28, 0.68) 100%);
+  --lg-dark-surface: radial-gradient(120% 160% at 20% -70%, rgba(255, 255, 255, 0.22), transparent 58%),
+    linear-gradient(160deg, rgba(36, 39, 47, 0.84) 0%, rgba(14, 16, 21, 0.68) 100%);
+
+  /* --- 2. Clear Liquid Glass (sur médias & héros) ------------------------ */
+  --lg-clear-surface: linear-gradient(155deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.08) 54%,
+      rgba(255, 255, 255, 0.16) 100%);
+  --lg-clear-surface-hover: linear-gradient(155deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.14) 54%,
+      rgba(255, 255, 255, 0.22) 100%);
+  --lg-clear-border: rgba(255, 255, 255, 0.38);
+  --lg-clear-specular: inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  --lg-clear-blur: blur(16px) saturate(175%) brightness(1.04);
+  --lg-media-pill-bg: linear-gradient(155deg, rgba(16, 20, 30, 0.58), rgba(8, 10, 16, 0.44));
+  --lg-media-overlay-bg: radial-gradient(circle at center, rgba(15, 23, 42, 0.36) 0%, rgba(15, 23, 42, 0.18) 65%);
+
+  /* --- 3. Tinted Liquid Glass (actions principales & accents) ------------ */
+  --lg-tinted-blue: linear-gradient(155deg,
+      color-mix(in srgb, var(--jw-blue) 86%, #ffffff 14%) 0%,
+      color-mix(in srgb, var(--jw-blue-hover) 94%, #0b162a 6%) 100%);
+  --lg-tinted-purple: linear-gradient(145deg,
+      color-mix(in srgb, var(--jwl-purple) 88%, #ffffff 12%) 0%,
+      color-mix(in srgb, var(--jwl-purple-dark) 94%, #0e0a1a 6%) 100%);
+  --lg-tinted-specular: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 1px 0 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+
+  /* --- Bordures, reflets spéculaires & ombres ---------------------------- */
+  --lg-border: rgba(255, 255, 255, 0.88);
+  --lg-border-strong: rgba(255, 255, 255, 0.98);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 1px 0 0 rgba(255, 255, 255, 0.44),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 0 22px rgba(255, 255, 255, 0.22);
+  --lg-specular-scrolled: inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 1px 0 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.38),
+    inset 0 0 24px rgba(255, 255, 255, 0.28);
+  --lg-ring: 0 0 0 1px color-mix(in srgb, var(--jw-blue) 12%, transparent);
+  --lg-shadow: 0 18px 44px rgba(15, 23, 42, 0.16), 0 4px 14px rgba(15, 23, 42, 0.08);
+  --lg-shadow-strong: 0 30px 70px rgba(15, 23, 42, 0.24), 0 6px 18px rgba(15, 23, 42, 0.1);
+  --lg-toolbar-shadow: 0 8px 22px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --lg-blur: blur(26px) saturate(190%) brightness(1.06);
+  --lg-content-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 26px rgba(15, 23, 42, 0.07);
+  --lg-sheen-color: rgba(255, 255, 255, 0.22);
+  --lg-sheen-edge: rgba(255, 255, 255, 0.06);
 }
 
 html[data-theme="dark"][data-ui-style="glass"] {
-  --lg-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.11) 0%, rgba(9, 11, 16, 0.46) 55%, rgba(255, 255, 255, 0.07) 100%);
-  --lg-surface-strong: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(9, 11, 16, 0.58) 100%);
-  --lg-surface-control: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
-  --lg-nested-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
-  --lg-nav-surface: linear-gradient(160deg, rgba(38, 40, 46, 0.86) 0%, rgba(16, 18, 24, 0.78) 100%);
-  --lg-dark-surface: linear-gradient(160deg, rgba(30, 33, 40, 0.84) 0%, rgba(12, 14, 19, 0.76) 100%);
+  --lg-surface: radial-gradient(120% 90% at 18% -20%, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(8, 10, 16, 0.38) 52%, rgba(255, 255, 255, 0.07) 100%);
+  --lg-surface-strong: radial-gradient(120% 100% at 16% -30%, rgba(255, 255, 255, 0.22), transparent 60%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.16) 0%, rgba(8, 10, 16, 0.5) 50%, rgba(255, 255, 255, 0.1) 100%);
+  --lg-surface-toolbar: radial-gradient(120% 90% at 14% -25%, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(160deg, rgba(30, 36, 52, 0.68) 0%, rgba(14, 18, 28, 0.56) 100%);
+  --lg-surface-control: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+  --lg-nested-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --lg-nav-surface: radial-gradient(120% 160% at 22% -60%, rgba(255, 255, 255, 0.18), transparent 58%),
+    linear-gradient(160deg, rgba(44, 46, 54, 0.86) 0%, rgba(16, 18, 24, 0.68) 100%);
+  --lg-dark-surface: radial-gradient(120% 160% at 20% -70%, rgba(255, 255, 255, 0.16), transparent 58%),
+    linear-gradient(160deg, rgba(34, 37, 46, 0.84) 0%, rgba(12, 14, 19, 0.68) 100%);
 
-  --lg-border: rgba(255, 255, 255, 0.24);
-  --lg-border-strong: rgba(255, 255, 255, 0.42);
-  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.36), inset 0 0 3px rgba(250, 250, 250, 0.24);
-  --lg-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3);
-  --lg-shadow-strong: 0 26px 64px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.4);
-  --lg-blur: blur(22px) saturate(190%) brightness(1.06);
-  --lg-content-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), 0 10px 26px rgba(0, 0, 0, 0.34);
+  --lg-clear-surface: linear-gradient(155deg,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(12, 18, 32, 0.24) 55%,
+      rgba(255, 255, 255, 0.1) 100%);
+  --lg-clear-surface-hover: linear-gradient(155deg,
+      rgba(255, 255, 255, 0.24) 0%,
+      rgba(16, 24, 42, 0.32) 55%,
+      rgba(255, 255, 255, 0.16) 100%);
+  --lg-clear-border: rgba(255, 255, 255, 0.26);
+  --lg-clear-specular: inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 1px 0 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+
+  --lg-border: rgba(255, 255, 255, 0.34);
+  --lg-border-strong: rgba(255, 255, 255, 0.5);
+  --lg-specular: inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 1px 0 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 0 24px rgba(255, 255, 255, 0.07);
+  --lg-specular-scrolled: inset 0 1.5px 0 rgba(255, 255, 255, 0.62),
+    inset 1px 0 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 0 26px rgba(255, 255, 255, 0.11);
+  --lg-ring: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --lg-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), 0 4px 14px rgba(0, 0, 0, 0.34);
+  --lg-shadow-strong: 0 30px 70px rgba(0, 0, 0, 0.66), 0 6px 18px rgba(0, 0, 0, 0.44);
+  --lg-toolbar-shadow: 0 10px 24px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.24);
+  --lg-blur: blur(26px) saturate(200%) brightness(1.08);
+  --lg-content-shadow: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 30px rgba(0, 0, 0, 0.38);
+  --lg-sheen-color: rgba(255, 255, 255, 0.12);
+  --lg-sheen-edge: rgba(255, 255, 255, 0.03);
 }
 
 /* --------------------------------------------------------------------------
-   Fond ambiant : donne de la matière à réfracter au verre.
-   (Le contenu reste opaque : ce halo n'est visible qu'autour des surfaces.)
+   Fond ambiant : « aurore » colorée qui donne de la matière à réfracter.
    -------------------------------------------------------------------------- */
 html[data-ui-style="glass"] {
   background-color: var(--bg-app);
@@ -73,60 +166,187 @@ html[data-ui-style="glass"] body {
 html[data-ui-style="glass"] body::before {
   content: "";
   position: fixed;
+  inset: -12%;
+  z-index: -2;
+  pointer-events: none;
+  transform: scale(1.04);
+  animation: lgAuroraDrift 48s ease-in-out infinite alternate;
+  background-image:
+    radial-gradient(ellipse 62% 52% at 4% -4%, color-mix(in srgb, var(--jw-blue) 46%, transparent) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 46% at 98% 4%, color-mix(in srgb, var(--jwl-purple) 40%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 38% at 46% 46%, color-mix(in srgb, var(--jw-blue) 20%, transparent) 0%, transparent 74%),
+    radial-gradient(ellipse 64% 50% at 6% 104%, color-mix(in srgb, var(--jw-blue) 34%, transparent) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 44% at 94% 100%, color-mix(in srgb, var(--accent-amber) 30%, transparent) 0%, transparent 72%);
+}
+
+html[data-ui-style="glass"] body::after {
+  content: "";
+  position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image:
-    radial-gradient(ellipse 62% 48% at 8% 2%, color-mix(in srgb, var(--jw-blue) 26%, transparent) 0%, transparent 70%),
-    radial-gradient(ellipse 54% 44% at 94% 10%, color-mix(in srgb, var(--jwl-purple) 22%, transparent) 0%, transparent 72%),
-    radial-gradient(ellipse 60% 46% at 16% 96%, color-mix(in srgb, var(--jw-blue) 18%, transparent) 0%, transparent 72%),
-    radial-gradient(ellipse 50% 40% at 86% 92%, color-mix(in srgb, var(--accent-amber) 14%, transparent) 0%, transparent 74%);
+  opacity: 0.35;
+  background-image: radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.16) 1px, transparent 0);
+  background-size: 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 0%, transparent 72%);
 }
 
 html[data-theme="dark"][data-ui-style="glass"] body::before {
   background-image:
-    radial-gradient(ellipse 62% 48% at 8% 2%, rgba(74, 109, 167, 0.32) 0%, transparent 70%),
-    radial-gradient(ellipse 54% 44% at 94% 10%, rgba(91, 70, 130, 0.3) 0%, transparent 72%),
-    radial-gradient(ellipse 60% 46% at 16% 96%, rgba(74, 109, 167, 0.2) 0%, transparent 72%),
-    radial-gradient(ellipse 50% 40% at 86% 92%, rgba(236, 179, 104, 0.12) 0%, transparent 74%);
+    radial-gradient(ellipse 62% 52% at 4% -4%, rgba(74, 109, 167, 0.5) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 46% at 98% 4%, rgba(91, 70, 130, 0.46) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 38% at 46% 46%, rgba(74, 109, 167, 0.22) 0%, transparent 74%),
+    radial-gradient(ellipse 64% 50% at 6% 104%, rgba(74, 109, 167, 0.3) 0%, transparent 70%),
+    radial-gradient(ellipse 54% 44% at 94% 100%, rgba(236, 179, 104, 0.18) 0%, transparent 72%);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] body::after {
+  opacity: 0.22;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.2) 1px, transparent 0);
+}
+
+@keyframes lgAuroraDrift {
+  0%   { transform: translate3d(0, 0, 0) scale(1.04); }
+  50%  { transform: translate3d(-1.4%, 1%, 0) scale(1.08); }
+  100% { transform: translate3d(1.1%, -0.8%, 0) scale(1.05); }
 }
 
 /* --------------------------------------------------------------------------
-   1. EN-TÊTE — barre flottante en verre (couche contrôle)
+   Reflet spéculaire dynamique (--lg-mx / --lg-my + .lg-pointer-active)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .jw-header-top-wrap,
+html[data-ui-style="glass"] .jw-primary-nav,
+html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell,
+html[data-ui-style="glass"] .peek-modal,
+html[data-ui-style="glass"] .cmd-palette-modal,
+html[data-ui-style="glass"] .ai-drawer-modal,
+html[data-ui-style="glass"] .lightbox-modal,
+html[data-ui-style="glass"] .toast,
+html[data-ui-style="glass"] .jw-footer,
+html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card,
+html[data-ui-style="glass"] .hero-pill-btn,
+html[data-ui-style="glass"] .hero-metric-card,
+html[data-ui-style="glass"] .bible-toolbar,
+html[data-ui-style="glass"] .bible-multi-selection-bar,
+html[data-ui-style="glass"] .batch-actions-bar,
+html[data-ui-style="glass"] .batch-rsg-toolbar,
+html[data-ui-style="glass"] .jwl-drill-header,
+html[data-ui-style="glass"] .video-stage-header,
+html[data-ui-style="glass"] .video-browser-controls,
+html[data-ui-style="glass"] .subtitle-export-bar,
+html[data-ui-style="glass"] .operator-toolbar,
+html[data-ui-style="glass"] .search-action-bar,
+html[data-ui-style="glass"] .audio-cat-actions-bar,
+html[data-ui-style="glass"] .notes-tag-filter-bar,
+html[data-ui-style="glass"] .sb-chat-topbar,
+html[data-ui-style="glass"] .sb-chat-form,
+html[data-ui-style="glass"] .reader-toolbar {
+  position: relative;
+}
+
+html[data-ui-style="glass"] .jw-header-top-wrap::before,
+html[data-ui-style="glass"] .jw-primary-nav::before,
+html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell::before,
+html[data-ui-style="glass"] .global-audio-bar::before,
+html[data-ui-style="glass"] .mobile-bottom-nav::before,
+html[data-ui-style="glass"] .peek-modal::before,
+html[data-ui-style="glass"] .cmd-palette-modal::before,
+html[data-ui-style="glass"] .ai-drawer-modal::before,
+html[data-ui-style="glass"] .lightbox-modal::before,
+html[data-ui-style="glass"] .global-study-panel::before,
+html[data-ui-style="glass"] .audio-queue-drawer::before,
+html[data-ui-style="glass"] .jwl-context-menu::before,
+html[data-ui-style="glass"] .dfwol-hover-popover::before,
+html[data-ui-style="glass"] .text-selection-toolbar::before,
+html[data-ui-style="glass"] .in-reader-find-bar::before,
+html[data-ui-style="glass"] .reader-display-popover::before,
+html[data-ui-style="glass"] .toast::before,
+html[data-ui-style="glass"] .jw-footer::before,
+html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card::before,
+html[data-ui-style="glass"] .jwl-gem-fab::before,
+html[data-ui-style="glass"] .hero-pill-btn::before,
+html[data-ui-style="glass"] .hero-metric-card::before,
+html[data-ui-style="glass"] .bible-toolbar::before,
+html[data-ui-style="glass"] .bible-multi-selection-bar::before,
+html[data-ui-style="glass"] .batch-actions-bar::before,
+html[data-ui-style="glass"] .batch-rsg-toolbar::before,
+html[data-ui-style="glass"] .jwl-drill-header::before,
+html[data-ui-style="glass"] .video-stage-header::before,
+html[data-ui-style="glass"] .video-browser-controls::before,
+html[data-ui-style="glass"] .subtitle-export-bar::before,
+html[data-ui-style="glass"] .operator-toolbar::before,
+html[data-ui-style="glass"] .search-action-bar::before,
+html[data-ui-style="glass"] .audio-cat-actions-bar::before,
+html[data-ui-style="glass"] .notes-tag-filter-bar::before,
+html[data-ui-style="glass"] .sb-chat-topbar::before,
+html[data-ui-style="glass"] .sb-chat-form::before,
+html[data-ui-style="glass"] .reader-toolbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    260px circle at var(--lg-mx, 20%) var(--lg-my, 12%),
+    var(--lg-sheen-color),
+    var(--lg-sheen-edge) 44%,
+    transparent 72%
+  );
+  opacity: 0.36;
+  transition: opacity 0.28s var(--lg-spring);
+}
+
+html[data-ui-style="glass"] .lg-pointer-active::before {
+  opacity: 0.92;
+}
+
+/* --------------------------------------------------------------------------
+   1. EN-TÊTE FLOTTANT & RÉACTIF AU DÉFILEMENT (html.lg-scrolled)
    -------------------------------------------------------------------------- */
 html[data-ui-style="glass"] .jw-site-header {
   background: transparent;
   box-shadow: none;
-  padding-top: 10px;
+  padding-top: 12px;
 }
 
 html[data-ui-style="glass"] .jw-header-top-wrap {
-  width: min(1380px, calc(100% - 20px));
+  width: min(1380px, calc(100% - 24px));
   margin: 0 auto;
   border: 1px solid var(--lg-border);
   border-radius: 999px;
   background: var(--lg-surface-strong);
   backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
   -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  box-shadow: var(--lg-specular), var(--lg-shadow);
-  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow);
+  transition: box-shadow 0.32s var(--lg-spring),
+    border-color 0.32s var(--lg-spring),
+    background-color 0.32s var(--lg-spring);
+}
+
+html.lg-scrolled[data-ui-style="glass"] .jw-header-top-wrap {
+  border-color: var(--lg-border-strong);
+  background-color: color-mix(in srgb, var(--bg-card) calc(18% + var(--lg-scroll-progress, 1) * 24%), transparent);
+  box-shadow: var(--lg-specular-scrolled), var(--lg-ring), var(--lg-shadow-strong);
 }
 
 html[data-ui-style="glass"] .jw-header-top {
-  padding: 0.5rem 0.95rem;
+  padding: 0.56rem 1rem;
 }
 
-/* Contrôles internes : mat, jamais en verre (pas de verre sur verre). */
+/* Contrôles internes à l'en-tête : mats, concentriques (pas de verre sur verre). */
 html[data-ui-style="glass"] .omnibar {
   background: var(--lg-surface-control);
   border-color: var(--lg-border);
   border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
 html[data-ui-style="glass"] .omnibar:focus-within {
   border-color: var(--jw-blue);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jw-blue) 24%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--jw-blue) 26%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
 html[data-ui-style="glass"] .jw-search-submit {
@@ -140,10 +360,13 @@ html[data-ui-style="glass"] .lang-toggle-group {
   border-color: var(--lg-border);
   background: var(--lg-surface-control);
   overflow: hidden;
+  padding: 2px;
 }
 
 html[data-ui-style="glass"] .lang-toggle-btn {
   background: transparent;
+  border-radius: 999px;
+  transition: color 0.2s var(--lg-spring), transform 0.2s var(--lg-spring);
 }
 
 html[data-ui-style="glass"] .lang-toggle-btn.active {
@@ -154,24 +377,36 @@ html[data-ui-style="glass"] .lang-toggle-btn.active {
    2. NAVIGATION PRINCIPALE — barre flottante (verre sombre, identité JW.org)
    -------------------------------------------------------------------------- */
 html[data-ui-style="glass"] .jw-primary-nav {
-  width: min(1380px, calc(100% - 20px));
-  margin: 8px auto 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  width: min(1380px, calc(100% - 24px));
+  margin: 10px auto 0;
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
   background: var(--lg-nav-surface);
   backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
   -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 16px 38px rgba(0, 0, 0, 0.3);
   overflow: hidden;
+  transition: box-shadow 0.32s var(--lg-spring),
+    border-color 0.32s var(--lg-spring),
+    background-color 0.32s var(--lg-spring);
+}
+
+html.lg-scrolled[data-ui-style="glass"] .jw-primary-nav {
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 22px 46px rgba(0, 0, 0, 0.38);
 }
 
 html[data-ui-style="glass"] .jw-primary-nav-inner {
-  padding: 4px 8px;
+  padding: 5px 9px;
   gap: 0.6rem;
 }
 
 html[data-ui-style="glass"] .jw-nav-tabs {
-  gap: 2px;
+  gap: 3px;
   padding: 2px;
 }
 
@@ -179,40 +414,258 @@ html[data-ui-style="glass"] .jw-nav-item {
   border-bottom: none;
   border-radius: 999px;
   margin: 2px 0;
-  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  transition: background-color 0.22s var(--lg-spring),
+    color 0.22s var(--lg-spring),
+    box-shadow 0.22s var(--lg-spring),
+    transform 0.22s var(--lg-spring);
 }
 
 html[data-ui-style="glass"] .jw-nav-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
 }
 
-/* Teinte réservée à l'onglet actif (état important). */
+html[data-ui-style="glass"] .jw-nav-item:active {
+  transform: scale(0.97);
+}
+
 html[data-ui-style="glass"] .jw-nav-item.active {
-  background: rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.14) 100%);
   border-bottom-color: transparent;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 2px 8px rgba(0, 0, 0, 0.18);
 }
 
 html[data-ui-style="glass"] .jw-quick-link {
   border-radius: 999px;
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  transition: transform 0.22s var(--lg-spring), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html[data-ui-style="glass"] .jw-quick-link:active {
+  transform: scale(0.97);
 }
 
 /* --------------------------------------------------------------------------
-   3. LECTEUR AUDIO — barre flottante (couche contrôle)
+   3. PILULE LIQUIDE GLISSANTE (.lg-pill-track / .lg-sliding-pill)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .lg-pill-track:not(.mobile-bottom-nav) {
+  position: relative;
+}
+
+html[data-ui-style="glass"] .lg-pill-track > button,
+html[data-ui-style="glass"] .lg-pill-track > .jw-nav-item,
+html[data-ui-style="glass"] .lg-pill-track > .bible-subtab,
+html[data-ui-style="glass"] .lg-pill-track > .mbn-item,
+html[data-ui-style="glass"] .lg-pill-track > .pill-btn,
+html[data-ui-style="glass"] .lg-pill-track > .lang-toggle-btn {
+  position: relative;
+  z-index: 1;
+}
+
+/* Pas de backdrop-filter sur la pilule : évite le verre sur verre. */
+html[data-ui-style="glass"] .lg-sliding-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  will-change: transform, width, height;
+  scale: 1 1;
+  transform-origin: center;
+  background: var(--lg-tinted-blue);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  box-shadow: var(--lg-tinted-specular),
+    0 4px 14px color-mix(in srgb, var(--jw-blue) 32%, transparent);
+  transition: transform 0.36s var(--lg-spring),
+    width 0.36s var(--lg-spring),
+    height 0.36s var(--lg-spring),
+    scale 0.24s var(--lg-spring),
+    opacity 0.18s ease,
+    filter 0.24s var(--lg-spring),
+    box-shadow 0.24s var(--lg-spring);
+}
+
+html[data-ui-style="glass"] .lg-sliding-pill.lg-sliding-pill--moving {
+  scale: 1.03 0.96;
+  filter: brightness(1.08);
+  box-shadow: var(--lg-tinted-specular),
+    0 6px 20px color-mix(in srgb, var(--jw-blue) 44%, transparent);
+}
+
+/* Barre principale (fond sombre) */
+html[data-ui-style="glass"] .jw-nav-tabs.lg-pill-track > .jw-nav-item.active {
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+html[data-ui-style="glass"] .jw-nav-tabs.lg-pill-track > .lg-sliding-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.14) 100%);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.54),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.24),
+    0 2px 10px rgba(0, 0, 0, 0.24);
+}
+
+/* Sélecteur de langue dans l'en-tête */
+html[data-ui-style="glass"] .lang-toggle-group.lg-pill-track > .lang-toggle-btn.active {
+  background: transparent;
+  color: #ffffff;
+}
+
+/* Sous-onglets Bible / Bibliothèque / Étude */
+html[data-ui-style="glass"] .bible-jwl-subtabs.lg-pill-track > .bible-subtab.active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-primary);
+}
+
+html[data-ui-style="glass"] .bible-jwl-subtabs.lg-pill-track > .lg-sliding-pill {
+  background: var(--lg-surface-control);
+  border-color: var(--lg-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 2px 10px rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] .bible-jwl-subtabs.lg-pill-track > .lg-sliding-pill {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 2px 10px rgba(0, 0, 0, 0.42);
+}
+
+/* Pistes à .pill-btn (Accueil, Recherche, IA, Widget, Étude, Historique, Notes, Vidéos) */
+html[data-ui-style="glass"] .lg-pill-track > .pill-btn:not(.active) {
+  background: var(--lg-nested-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-ui-style="glass"] .lg-pill-track > .pill-btn:not(.active):hover {
+  background: var(--lg-surface-control);
+  color: var(--text-primary);
+  border-color: var(--border-input);
+}
+
+html[data-ui-style="glass"] .lg-pill-track > .pill-btn.active {
+  background: transparent;
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+/* Barre inférieure mobile */
+html[data-ui-style="glass"] .mobile-bottom-nav.lg-pill-track > .mbn-item.active {
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-ui-style="glass"] .mobile-bottom-nav.lg-pill-track > .lg-sliding-pill {
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--jw-blue) 18%, rgba(255, 255, 255, 0.76)) 0%,
+      color-mix(in srgb, var(--jw-blue) 10%, rgba(255, 255, 255, 0.38)) 100%);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 2px 10px rgba(15, 23, 42, 0.1);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] .mobile-bottom-nav.lg-pill-track > .lg-sliding-pill {
+  background: linear-gradient(180deg,
+      color-mix(in srgb, var(--jw-blue) 34%, rgba(255, 255, 255, 0.16)) 0%,
+      color-mix(in srgb, var(--jw-blue) 20%, rgba(255, 255, 255, 0.06)) 100%);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 10px rgba(0, 0, 0, 0.38);
+}
+
+/* --------------------------------------------------------------------------
+   4. BANDEAU DE PAGE — coquille d'onglet
+   -------------------------------------------------------------------------- */
+/* Seul #tab-study > .card.bible-jwl-shell ne contient que topbar + subtabs :
+   dans #tab-bible, #tab-library et #meetings-view-media, la coquille englobe
+   le texte de lecture -> elle reste opaque (.card). */
+html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell {
+  background: var(--lg-surface-strong);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius-xl);
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow);
+}
+
+html[data-ui-style="glass"] #tab-study .bible-jwl-topbar {
+  background: transparent;
+}
+
+html[data-ui-style="glass"] #tab-bible .bible-jwl-topbar,
+html[data-ui-style="glass"] #tab-library .bible-jwl-topbar,
+html[data-ui-style="glass"] #meetings-view-media .bible-jwl-topbar {
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html[data-ui-style="glass"] .bible-jwl-subtabs {
+  background: transparent;
+  border-bottom: none;
+  padding: 6px 10px 10px;
+  gap: 4px;
+}
+
+html[data-ui-style="glass"] #tab-bible .bible-jwl-subtabs,
+html[data-ui-style="glass"] #tab-library .bible-jwl-subtabs {
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html[data-ui-style="glass"] .bible-subtab {
+  flex: 0 1 auto;
+  border-bottom: none;
+  border-radius: 999px;
+  padding: 0.55rem 0.9rem;
+  margin: 2px 0;
+  transition: background-color 0.2s var(--lg-spring),
+    color 0.2s var(--lg-spring),
+    box-shadow 0.2s var(--lg-spring),
+    transform 0.2s var(--lg-spring);
+}
+
+html[data-ui-style="glass"] .bible-subtab:hover {
+  background: var(--lg-surface-control);
+}
+
+html[data-ui-style="glass"] .bible-subtab:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .bible-subtab.active {
+  background: var(--lg-surface-control);
+  color: var(--text-primary);
+  border-bottom-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] .bible-subtab.active {
+  color: var(--text-primary);
+  border-bottom-color: transparent;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* --------------------------------------------------------------------------
+   5. LECTEUR AUDIO — barre flottante (sans overflow:hidden pour #audio-voice-popover)
    -------------------------------------------------------------------------- */
 html[data-ui-style="glass"] .global-audio-bar {
   left: 12px;
   right: 12px;
   bottom: 12px;
   width: auto;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 24px;
   background: var(--lg-dark-surface);
   backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
   -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 44px rgba(0, 0, 0, 0.34);
-  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 22px 52px rgba(0, 0, 0, 0.38);
 }
 
 @media (min-width: 681px) {
@@ -220,86 +673,47 @@ html[data-ui-style="glass"] .global-audio-bar {
     left: 50%;
     right: auto;
     transform: translateX(-50%);
-    width: min(1380px, calc(100% - 24px));
+    width: min(1380px, calc(100% - 28px));
   }
+}
+
+html[data-ui-style="glass"] .audio-progress-edge {
+  border-radius: 24px 24px 0 0;
+  overflow: hidden;
 }
 
 html[data-ui-style="glass"] .audio-pill-btn {
   border-radius: 999px;
+  transition: transform 0.2s var(--lg-spring), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html[data-ui-style="glass"] .audio-pill-btn:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .audio-pill-btn.is-active {
+  background: var(--lg-tinted-blue);
+  border-color: rgba(255, 255, 255, 0.42);
+  box-shadow: var(--lg-tinted-specular), 0 4px 12px rgba(74, 109, 167, 0.42);
 }
 
 html[data-ui-style="glass"] .audio-play-fab {
   border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px rgba(74, 109, 167, 0.45);
+  background: var(--lg-tinted-blue);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: var(--lg-tinted-specular), 0 8px 20px rgba(74, 109, 167, 0.52);
+  transition: transform 0.22s var(--lg-spring), box-shadow 0.22s var(--lg-spring), filter 0.2s ease;
 }
 
-/* --------------------------------------------------------------------------
-   4. MODALES & PALETTE — verre de niveau « boîte de dialogue »
-   -------------------------------------------------------------------------- */
-html[data-ui-style="glass"] .modal-backdrop {
-  background: rgba(10, 14, 24, 0.42);
-  /* Pas de flou sur le voile : évite le verre sur verre. */
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+html[data-ui-style="glass"] .audio-play-fab:hover {
+  filter: brightness(1.06);
 }
 
-html[data-ui-style="glass"] .peek-modal,
-html[data-ui-style="glass"] .cmd-palette-modal {
-  background: var(--lg-surface-strong);
-  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  border: 1px solid var(--lg-border-strong);
-  border-radius: var(--lg-radius-xl);
-  box-shadow: var(--lg-specular), var(--lg-shadow-strong);
+html[data-ui-style="glass"] .audio-play-fab:active {
+  transform: scale(0.97);
 }
 
-html[data-ui-style="glass"] .peek-header,
-html[data-ui-style="glass"] .cmd-palette-header {
-  background: transparent;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-/* Éléments internes d'une modale en verre : mats (concentriques). */
-html[data-ui-style="glass"] .cmd-item {
-  border-radius: var(--lg-radius-concentric);
-}
-
-html[data-ui-style="glass"] .cmd-item:hover {
-  background: var(--lg-surface-control);
-}
-
-/* --------------------------------------------------------------------------
-   5. MENUS, INFOBULLES, BARRES D'OUTILS — couche contrôle flottante
-   -------------------------------------------------------------------------- */
-html[data-ui-style="glass"] .jwl-context-menu,
-html[data-ui-style="glass"] .dfwol-hover-popover,
-html[data-ui-style="glass"] .text-selection-toolbar,
-html[data-ui-style="glass"] .in-reader-find-bar,
-html[data-ui-style="glass"] .audio-queue-drawer,
-html[data-ui-style="glass"] .global-study-panel {
-  background: var(--lg-surface-strong);
-  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-  border: 1px solid var(--lg-border);
-  border-radius: var(--lg-radius-lg);
-  box-shadow: var(--lg-specular), var(--lg-shadow-strong);
-}
-
-html[data-ui-style="glass"] .text-selection-toolbar,
-html[data-ui-style="glass"] .in-reader-find-bar {
-  border-radius: 999px;
-}
-
-/* Le panneau d'étude occupe tout le bord : rayon uniquement côté gauche.
-   Surface un peu plus dense pour rester lisible au-dessus du contenu. */
-html[data-ui-style="glass"] .global-study-panel {
-  border-radius: var(--lg-radius-xl) 0 0 var(--lg-radius-xl);
-  border-right: none;
-  background-image: var(--lg-surface-strong);
-  background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
-}
-
-/* La bulle de voix est imbriquée dans la barre audio : surface mate. */
+/* Bulle de voix imbriquée dans la barre audio : surface mate (pas de verre sur verre). */
 html[data-ui-style="glass"] .audio-voice-popover {
   background: var(--bg-card);
   border: 1px solid var(--border-subtle);
@@ -309,31 +723,425 @@ html[data-ui-style="glass"] .audio-voice-popover {
   -webkit-backdrop-filter: none;
 }
 
+/* --------------------------------------------------------------------------
+   6. MODALES, TIROIRS & PALETTE — Regular Liquid Glass haute lisibilité
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .modal-backdrop,
+html[data-ui-style="glass"] .global-study-panel-backdrop {
+  background: rgba(8, 12, 22, 0.46);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="glass"] .peek-modal,
+html[data-ui-style="glass"] .cmd-palette-modal,
+html[data-ui-style="glass"] .ai-drawer-modal,
+html[data-ui-style="glass"] .lightbox-modal {
+  background-image: var(--lg-surface-strong);
+  background-color: color-mix(in srgb, var(--bg-card) 48%, transparent);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border-strong);
+  border-radius: var(--lg-radius-xl);
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow-strong);
+}
+
+html[data-ui-style="glass"] .peek-header,
+html[data-ui-style="glass"] .cmd-palette-header,
+html[data-ui-style="glass"] .gsp-header,
+html[data-ui-style="glass"] .audio-queue-header {
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Éléments internes aux modales en verre : mats et concentriques. */
+html[data-ui-style="glass"] .cmd-item,
+html[data-ui-style="glass"] .history-item-btn,
 html[data-ui-style="glass"] .audio-queue-item {
+  border-radius: var(--lg-radius-concentric);
+  background: var(--lg-nested-surface);
+  border-color: var(--border-subtle);
+}
+
+html[data-ui-style="glass"] .cmd-item:hover,
+html[data-ui-style="glass"] .cmd-item.is-selected,
+html[data-ui-style="glass"] .history-item-btn:hover {
+  background: var(--lg-surface-control);
+}
+
+html[data-ui-style="glass"] .history-filter-bar {
+  background: var(--lg-nested-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--lg-radius-xl-concentric);
+  padding: 0.65rem 0.78rem;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html[data-ui-style="glass"] .ai-prompt-pre,
+html[data-ui-style="glass"] .ai-empty-hint,
+html[data-ui-style="glass"] .ai-msg,
+html[data-ui-style="glass"] .lightbox-alt-desc,
+html[data-ui-style="glass"] .study-panel-verse-box {
+  background: var(--lg-nested-surface);
   border-radius: var(--lg-radius-concentric);
 }
 
-/* Action principale flottante : seule surface teintée de la page. */
-html[data-ui-style="glass"] .jwl-gem-fab {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 26px rgba(71, 52, 110, 0.4);
+html[data-ui-style="glass"] .lightbox-img {
+  border-radius: var(--lg-radius-concentric);
 }
 
 /* --------------------------------------------------------------------------
-   6. NOTIFICATIONS — verre fin
+   7. MENUS, POPOVERS & VOLETS FLOTTANTS — couche contrôle
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .jwl-context-menu,
+html[data-ui-style="glass"] .dfwol-hover-popover,
+html[data-ui-style="glass"] .text-selection-toolbar,
+html[data-ui-style="glass"] .in-reader-find-bar,
+html[data-ui-style="glass"] .audio-queue-drawer,
+html[data-ui-style="glass"] .global-study-panel,
+html[data-ui-style="glass"] .reader-display-popover {
+  background-image: var(--lg-surface-strong);
+  background-color: color-mix(in srgb, var(--bg-card) 52%, transparent);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius-lg);
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow-strong);
+}
+
+html[data-ui-style="glass"] .text-selection-toolbar,
+html[data-ui-style="glass"] .in-reader-find-bar {
+  border-radius: 999px;
+}
+
+html[data-ui-style="glass"] .jwl-context-menu button {
+  border-radius: var(--lg-radius-concentric);
+}
+
+html[data-ui-style="glass"] .global-study-panel {
+  border-radius: var(--lg-radius-xl) 0 0 var(--lg-radius-xl);
+  border-right: none;
+  background-image: var(--lg-surface-strong);
+  background-color: color-mix(in srgb, var(--bg-card) 56%, transparent);
+}
+
+html[data-ui-style="glass"] .gsp-tabs-row {
+  background: transparent;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+html[data-ui-style="glass"] body.lg-modal-open .jwl-gem-fab {
+  opacity: 0.25;
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   8. BARRES D'OUTILS & BARRES CONTEXTUELLES (dans cartes opaques)
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .bible-toolbar,
+html[data-ui-style="glass"] .bible-multi-selection-bar,
+html[data-ui-style="glass"] .batch-actions-bar,
+html[data-ui-style="glass"] .batch-rsg-toolbar,
+html[data-ui-style="glass"] .jwl-drill-header,
+html[data-ui-style="glass"] .video-stage-header,
+html[data-ui-style="glass"] .video-browser-controls,
+html[data-ui-style="glass"] .subtitle-export-bar,
+html[data-ui-style="glass"] .operator-toolbar,
+html[data-ui-style="glass"] .search-action-bar,
+html[data-ui-style="glass"] .audio-cat-actions-bar,
+html[data-ui-style="glass"] .notes-tag-filter-bar,
+html[data-ui-style="glass"] .sb-chat-topbar,
+html[data-ui-style="glass"] .sb-chat-form,
+html[data-ui-style="glass"] .reader-toolbar {
+  background: var(--lg-surface-toolbar);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border);
+  border-radius: var(--lg-radius-lg);
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-toolbar-shadow);
+}
+
+html[data-ui-style="glass"] .bible-toolbar,
+html[data-ui-style="glass"] .batch-actions-bar,
+html[data-ui-style="glass"] .batch-rsg-toolbar,
+html[data-ui-style="glass"] .video-stage-header,
+html[data-ui-style="glass"] .video-browser-controls,
+html[data-ui-style="glass"] .subtitle-export-bar,
+html[data-ui-style="glass"] .operator-toolbar,
+html[data-ui-style="glass"] .search-action-bar,
+html[data-ui-style="glass"] .notes-tag-filter-bar,
+html[data-ui-style="glass"] .sb-chat-topbar,
+html[data-ui-style="glass"] .sb-chat-form,
+html[data-ui-style="glass"] .reader-toolbar {
+  padding: 0.62rem 0.85rem;
+}
+
+html[data-ui-style="glass"] .jwl-drill-header {
+  padding: 0.65rem 0.9rem;
+  margin-bottom: 0.85rem;
+}
+
+html[data-ui-style="glass"] .audio-cat-actions-bar {
+  padding: 0.45rem 0.65rem;
+  border-radius: 999px;
+}
+
+html[data-ui-style="glass"] .bible-multi-selection-bar {
+  background: radial-gradient(120% 90% at 15% -20%, rgba(255, 255, 255, 0.7), transparent 62%),
+    linear-gradient(155deg,
+      color-mix(in srgb, var(--jw-blue) 16%, rgba(255, 255, 255, 0.64)) 0%,
+      color-mix(in srgb, var(--jw-blue) 12%, rgba(255, 255, 255, 0.42)) 100%);
+  border-color: color-mix(in srgb, var(--jw-blue) 42%, var(--lg-border));
+  border-radius: var(--lg-radius-lg);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] .bible-multi-selection-bar {
+  background: radial-gradient(120% 90% at 15% -20%, rgba(255, 255, 255, 0.16), transparent 62%),
+    linear-gradient(155deg,
+      color-mix(in srgb, var(--jw-blue) 28%, rgba(20, 28, 46, 0.72)) 0%,
+      color-mix(in srgb, var(--jw-blue) 18%, rgba(12, 16, 26, 0.64)) 100%);
+  border-color: color-mix(in srgb, var(--jw-blue) 52%, rgba(255, 255, 255, 0.22));
+}
+
+html[data-ui-style="glass"] .sb-chat-form .input-compact {
+  border-radius: var(--lg-radius-concentric);
+}
+
+/* --------------------------------------------------------------------------
+   9. WIDGET AUTONOME (?mode=widget) & DOCK PIED DE PAGE
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card {
+  background: var(--lg-surface-strong);
+  background-color: color-mix(in srgb, var(--bg-card) 48%, transparent);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  border: 1px solid var(--lg-border-strong);
+  border-radius: var(--lg-radius-xl);
+  color: var(--text-primary);
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow-strong);
+}
+
+html[data-ui-style="glass"] #standalone-widget-card .widget-scripture-ref {
+  color: var(--jw-blue-link);
+}
+
+html[data-ui-style="glass"] #standalone-widget-card .widget-date-pill,
+html[data-ui-style="glass"] #standalone-widget-card .widget-expand-btn,
+html[data-ui-style="glass"] #standalone-widget-card .btn-icon-mini {
+  background: var(--lg-nested-surface);
+  border-color: var(--border-subtle);
+  border-radius: 999px;
+}
+
+html[data-ui-style="glass"] .jw-footer {
+  width: min(1380px, calc(100% - 24px));
+  margin: 0.85rem auto 16px;
+  padding: 0.9rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--lg-radius-xl);
+  background: var(--lg-nav-surface);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    var(--lg-shadow);
+  color: #dbe3ef;
+}
+
+@media (min-width: 681px) {
+  html[data-ui-style="glass"] body.has-audio-bar .jw-footer {
+    margin-bottom: 84px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. CLEAR LIQUID GLASS — pilules & incrustations sur médias riches
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .hero-streak-pill,
+html[data-ui-style="glass"] .hero-pill-btn,
+html[data-ui-style="glass"] .hero-metric-card,
+html[data-ui-style="glass"] .video-duration-pill,
+html[data-ui-style="glass"] .jwl-media-dur,
+html[data-ui-style="glass"] .jwl-media-dl-overlay {
+  background: var(--lg-clear-surface);
+  backdrop-filter: var(--lg-backdrop-filter, var(--lg-clear-blur));
+  -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-clear-blur));
+  border: 1px solid var(--lg-clear-border);
+  box-shadow: var(--lg-clear-specular), 0 8px 22px rgba(8, 16, 36, 0.22);
+}
+
+html[data-ui-style="glass"] .hero-streak-pill {
+  border-radius: 999px;
+  color: #fde69a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+html[data-ui-style="glass"] .hero-pill-btn {
+  border-radius: 999px;
+  transition: transform 0.24s var(--lg-spring),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.24s var(--lg-spring);
+}
+
+html[data-ui-style="glass"] .hero-pill-btn:hover,
+html[data-ui-style="glass"] .hero-metric-card:hover {
+  background: var(--lg-clear-surface-hover);
+  border-color: rgba(255, 255, 255, 0.56);
+}
+
+html[data-ui-style="glass"] .hero-pill-btn:active,
+html[data-ui-style="glass"] .hero-metric-card:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .hero-metric-card {
+  border-radius: var(--lg-radius-lg);
+}
+
+html[data-ui-style="glass"] .video-duration-pill,
+html[data-ui-style="glass"] .jwl-media-dur {
+  border-radius: 999px;
+  background: var(--lg-media-pill-bg);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+html[data-ui-style="glass"] .jwl-media-dl-overlay {
+  border-radius: 999px;
+  background: var(--lg-media-pill-bg);
+  color: #ffffff;
+  transition: transform 0.22s var(--lg-spring), background 0.18s ease;
+}
+
+html[data-ui-style="glass"] .jwl-media-dl-overlay:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .video-play-overlay {
+  background: var(--lg-media-overlay-bg);
+  backdrop-filter: var(--lg-clear-blur);
+  -webkit-backdrop-filter: var(--lg-clear-blur);
+}
+
+/* --------------------------------------------------------------------------
+   11. TINTED LIQUID GLASS & PILULES FLOTTANTES — actions principales & tactile
+   -------------------------------------------------------------------------- */
+html[data-ui-style="glass"] .jwl-gem-fab {
+  background: var(--lg-tinted-purple);
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  box-shadow: var(--lg-tinted-specular), 0 14px 32px rgba(71, 52, 110, 0.46);
+  transition: transform 0.24s var(--lg-spring), box-shadow 0.24s var(--lg-spring), opacity 0.2s ease;
+}
+
+html[data-ui-style="glass"] .jwl-gem-fab:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--lg-tinted-specular), 0 18px 36px rgba(71, 52, 110, 0.54);
+}
+
+html[data-ui-style="glass"] .jwl-gem-fab:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .btn-primary {
+  border-radius: 999px;
+  background: var(--lg-tinted-blue);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: var(--lg-tinted-specular), 0 6px 16px color-mix(in srgb, var(--jw-blue) 32%, transparent);
+  transition: transform 0.22s var(--lg-spring), box-shadow 0.22s var(--lg-spring), filter 0.18s ease;
+}
+
+html[data-ui-style="glass"] .btn-primary:hover {
+  filter: brightness(1.06);
+}
+
+html[data-ui-style="glass"] .btn-primary:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .btn-ai-chip {
+  border-radius: 999px;
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--jwl-purple) 88%, #ffffff 12%) 0%,
+      color-mix(in srgb, var(--jw-blue) 90%, #ffffff 10%) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--lg-tinted-specular), 0 4px 14px rgba(74, 109, 167, 0.3);
+  transition: transform 0.22s var(--lg-spring), box-shadow 0.22s var(--lg-spring), filter 0.18s ease;
+}
+
+html[data-ui-style="glass"] .btn-ai-chip:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .hero-cta-primary {
+  border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(232, 241, 255, 0.88) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 24px rgba(8, 20, 44, 0.32);
+  transition: transform 0.24s var(--lg-spring), box-shadow 0.24s var(--lg-spring), background 0.2s ease;
+}
+
+html[data-ui-style="glass"] .hero-cta-primary:active {
+  transform: scale(0.97);
+}
+
+/* Pilules, badges & jetons avec ressort tactile */
+html[data-ui-style="glass"] .dt-ref-pill,
+html[data-ui-style="glass"] .status-pill,
+html[data-ui-style="glass"] .chip-btn {
+  border-radius: 999px;
+  border: 1px solid var(--lg-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(15, 23, 42, 0.06);
+  transition: transform 0.22s var(--lg-spring), background-color 0.2s ease, border-color 0.2s ease;
+}
+
+html[data-theme="dark"][data-ui-style="glass"] .dt-ref-pill,
+html[data-theme="dark"][data-ui-style="glass"] .status-pill,
+html[data-theme="dark"][data-ui-style="glass"] .chip-btn {
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+html[data-ui-style="glass"] .dt-ref-pill:active,
+html[data-ui-style="glass"] .chip-btn:active,
+html[data-ui-style="glass"] .pill-btn:active,
+html[data-ui-style="glass"] .btn-secondary:active,
+html[data-ui-style="glass"] .btn-ghost:active,
+html[data-ui-style="glass"] .btn-icon:active,
+html[data-ui-style="glass"] .btn-icon-xs:active,
+html[data-ui-style="glass"] .btn-icon-mini:active {
+  transform: scale(0.97);
+}
+
+html[data-ui-style="glass"] .settings-stat-pill {
+  border-radius: var(--lg-radius-lg);
+  background: var(--lg-nested-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+html[data-theme="dark"][data-ui-style="glass"] .settings-stat-pill {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 8px rgba(0, 0, 0, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   12. NOTIFICATIONS — verre fin
    -------------------------------------------------------------------------- */
 html[data-ui-style="glass"] .toast {
-  background: var(--lg-surface-strong);
+  background-image: var(--lg-surface-strong);
+  background-color: color-mix(in srgb, var(--bg-card) 58%, transparent);
   backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
   -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
   color: var(--text-primary);
   border: 1px solid var(--lg-border);
   border-left: 3px solid var(--jw-blue);
-  border-radius: 16px;
-  box-shadow: var(--lg-specular), var(--lg-shadow);
+  border-radius: 18px;
+  box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow);
 }
 
 /* --------------------------------------------------------------------------
-   7. COUCHE CONTENU — opaque, prioritaire, jamais en verre
+   13. COUCHE CONTENU — opaque, prioritaire, jamais en verre
    -------------------------------------------------------------------------- */
 html[data-ui-style="glass"] .card {
   background: var(--bg-card);
@@ -349,11 +1157,7 @@ html[data-ui-style="glass"] .btn-icon-xs,
 html[data-ui-style="glass"] .btn-icon-mini,
 html[data-ui-style="glass"] .pill-btn {
   border-radius: 999px;
-}
-
-html[data-ui-style="glass"] .btn-primary {
-  border-radius: 999px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 4px 12px rgba(74, 109, 167, 0.28);
+  transition: transform 0.22s var(--lg-spring), background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 html[data-ui-style="glass"] .select-input,
@@ -364,16 +1168,25 @@ html[data-ui-style="glass"] .date-input {
 }
 
 /* --------------------------------------------------------------------------
-   8. MOBILE (≤ 680 px) — barre inférieure flottante
+   14. MOBILE (<= 680 px) — barre inférieure flottante & gabarits compacts
    -------------------------------------------------------------------------- */
 @media (max-width: 680px) {
   html[data-ui-style="glass"] .jw-site-header {
-    padding-top: 8px;
+    padding-top: 10px;
   }
 
   html[data-ui-style="glass"] .jw-header-top-wrap {
     width: calc(100% - 16px);
-    border-radius: 22px;
+    border-radius: 24px;
+  }
+
+  html[data-ui-style="glass"] .jw-primary-nav {
+    width: calc(100% - 16px);
+    margin-top: 8px;
+  }
+
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell {
+    border-radius: var(--lg-radius-lg);
   }
 
   html[data-ui-style="glass"] .mobile-bottom-nav {
@@ -388,7 +1201,7 @@ html[data-ui-style="glass"] .date-input {
     background: var(--lg-surface-strong);
     backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
     -webkit-backdrop-filter: var(--lg-backdrop-filter, var(--lg-blur));
-    box-shadow: var(--lg-specular), var(--lg-shadow);
+    box-shadow: var(--lg-specular), var(--lg-ring), var(--lg-shadow);
   }
 
   html[data-theme="dark"][data-ui-style="glass"] .mobile-bottom-nav {
@@ -398,12 +1211,16 @@ html[data-ui-style="glass"] .date-input {
 
   html[data-ui-style="glass"] .mbn-item {
     border-radius: 999px;
-    transition: background-color 0.18s ease, color 0.18s ease;
+    transition: background-color 0.2s var(--lg-spring), color 0.2s var(--lg-spring), transform 0.2s var(--lg-spring);
+  }
+
+  html[data-ui-style="glass"] .mbn-item:active {
+    transform: scale(0.97);
   }
 
   html[data-ui-style="glass"] .mbn-item.active {
     background: var(--lg-surface-control);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
   }
 
   html[data-ui-style="glass"] .global-audio-bar {
@@ -415,8 +1232,18 @@ html[data-ui-style="glass"] .date-input {
     border-radius: 20px;
   }
 
+  html[data-ui-style="glass"] .audio-progress-edge {
+    border-radius: 20px 20px 0 0;
+  }
+
   html[data-ui-style="glass"] .audio-queue-drawer {
     bottom: calc(140px + env(safe-area-inset-bottom));
+  }
+
+  html[data-ui-style="glass"] .bible-multi-selection-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0.38rem 0.5rem;
   }
 
   /* Dégage la barre flottante + le lecteur audio. */
@@ -446,92 +1273,495 @@ html[data-ui-style="glass"] .date-input {
 }
 
 /* --------------------------------------------------------------------------
-   9. ACCESSIBILITÉ & PERFORMANCE
+   15. ACCESSIBILITÉ & PERFORMANCE (couverture complète de chaque surface)
    -------------------------------------------------------------------------- */
 
-/* Réduire la transparence : surfaces opaques, aucun flou. */
+/* Réduire la transparence : surfaces opaques, aucun flou, aucun reflet. */
 @media (prefers-reduced-transparency: reduce) {
-  /* [data-theme] est présent quel que soit le thème : même spécificité que le
-     bloc sombre plus haut, mais déclaré après, donc prioritaire. */
   html[data-theme][data-ui-style="glass"] {
     --lg-surface: var(--bg-card);
     --lg-surface-strong: var(--bg-card);
+    --lg-surface-toolbar: var(--bg-card-elevated);
     --lg-surface-control: var(--bg-card-elevated);
     --lg-nested-surface: var(--bg-card-elevated);
     --lg-nav-surface: var(--bg-nav);
     --lg-dark-surface: var(--bg-nav);
+    --lg-clear-surface: #0f172a;
+    --lg-clear-surface-hover: #172554;
+    --lg-media-pill-bg: #0f172a;
+    --lg-media-overlay-bg: #0f172a;
+    --lg-clear-blur: none;
     --lg-blur: none;
+    --lg-ring: 0 0 0 1px var(--border-subtle);
   }
 
-  html[data-ui-style="glass"] body::before {
+  html[data-ui-style="glass"] body::before,
+  html[data-ui-style="glass"] body::after {
+    display: none;
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap::before,
+  html[data-ui-style="glass"] .jw-primary-nav::before,
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell::before,
+  html[data-ui-style="glass"] .global-audio-bar::before,
+  html[data-ui-style="glass"] .mobile-bottom-nav::before,
+  html[data-ui-style="glass"] .peek-modal::before,
+  html[data-ui-style="glass"] .cmd-palette-modal::before,
+  html[data-ui-style="glass"] .ai-drawer-modal::before,
+  html[data-ui-style="glass"] .lightbox-modal::before,
+  html[data-ui-style="glass"] .global-study-panel::before,
+  html[data-ui-style="glass"] .audio-queue-drawer::before,
+  html[data-ui-style="glass"] .jwl-context-menu::before,
+  html[data-ui-style="glass"] .dfwol-hover-popover::before,
+  html[data-ui-style="glass"] .text-selection-toolbar::before,
+  html[data-ui-style="glass"] .in-reader-find-bar::before,
+  html[data-ui-style="glass"] .reader-display-popover::before,
+  html[data-ui-style="glass"] .toast::before,
+  html[data-ui-style="glass"] .jw-footer::before,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card::before,
+  html[data-ui-style="glass"] .jwl-gem-fab::before,
+  html[data-ui-style="glass"] .hero-pill-btn::before,
+  html[data-ui-style="glass"] .hero-metric-card::before,
+  html[data-ui-style="glass"] .bible-toolbar::before,
+  html[data-ui-style="glass"] .bible-multi-selection-bar::before,
+  html[data-ui-style="glass"] .batch-actions-bar::before,
+  html[data-ui-style="glass"] .batch-rsg-toolbar::before,
+  html[data-ui-style="glass"] .jwl-drill-header::before,
+  html[data-ui-style="glass"] .video-stage-header::before,
+  html[data-ui-style="glass"] .video-browser-controls::before,
+  html[data-ui-style="glass"] .subtitle-export-bar::before,
+  html[data-ui-style="glass"] .operator-toolbar::before,
+  html[data-ui-style="glass"] .search-action-bar::before,
+  html[data-ui-style="glass"] .audio-cat-actions-bar::before,
+  html[data-ui-style="glass"] .notes-tag-filter-bar::before,
+  html[data-ui-style="glass"] .sb-chat-topbar::before,
+  html[data-ui-style="glass"] .sb-chat-form::before,
+  html[data-ui-style="glass"] .reader-toolbar::before {
     display: none;
   }
 
   html[data-ui-style="glass"] .jw-header-top-wrap,
   html[data-ui-style="glass"] .jw-primary-nav,
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell,
   html[data-ui-style="glass"] .global-audio-bar,
   html[data-ui-style="glass"] .mobile-bottom-nav,
   html[data-ui-style="glass"] .peek-modal,
   html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .ai-drawer-modal,
+  html[data-ui-style="glass"] .lightbox-modal,
   html[data-ui-style="glass"] .toast,
   html[data-ui-style="glass"] .jwl-context-menu,
   html[data-ui-style="glass"] .dfwol-hover-popover,
   html[data-ui-style="glass"] .text-selection-toolbar,
   html[data-ui-style="glass"] .in-reader-find-bar,
   html[data-ui-style="glass"] .audio-queue-drawer,
-  html[data-ui-style="glass"] .global-study-panel {
+  html[data-ui-style="glass"] .global-study-panel,
+  html[data-ui-style="glass"] .reader-display-popover,
+  html[data-ui-style="glass"] .jw-footer,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card,
+  html[data-ui-style="glass"] .hero-streak-pill,
+  html[data-ui-style="glass"] .hero-pill-btn,
+  html[data-ui-style="glass"] .hero-metric-card,
+  html[data-ui-style="glass"] .video-duration-pill,
+  html[data-ui-style="glass"] .video-play-overlay,
+  html[data-ui-style="glass"] .jwl-media-dur,
+  html[data-ui-style="glass"] .jwl-media-dl-overlay,
+  html[data-ui-style="glass"] .bible-toolbar,
+  html[data-ui-style="glass"] .bible-multi-selection-bar,
+  html[data-ui-style="glass"] .batch-actions-bar,
+  html[data-ui-style="glass"] .batch-rsg-toolbar,
+  html[data-ui-style="glass"] .jwl-drill-header,
+  html[data-ui-style="glass"] .video-stage-header,
+  html[data-ui-style="glass"] .video-browser-controls,
+  html[data-ui-style="glass"] .subtitle-export-bar,
+  html[data-ui-style="glass"] .operator-toolbar,
+  html[data-ui-style="glass"] .search-action-bar,
+  html[data-ui-style="glass"] .audio-cat-actions-bar,
+  html[data-ui-style="glass"] .notes-tag-filter-bar,
+  html[data-ui-style="glass"] .sb-chat-topbar,
+  html[data-ui-style="glass"] .sb-chat-form,
+  html[data-ui-style="glass"] .reader-toolbar {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
+
+  html[data-ui-style="glass"] .peek-modal,
+  html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .ai-drawer-modal,
+  html[data-ui-style="glass"] .lightbox-modal,
+  html[data-ui-style="glass"] .jwl-context-menu,
+  html[data-ui-style="glass"] .dfwol-hover-popover,
+  html[data-ui-style="glass"] .text-selection-toolbar,
+  html[data-ui-style="glass"] .in-reader-find-bar,
+  html[data-ui-style="glass"] .audio-queue-drawer,
+  html[data-ui-style="glass"] .global-study-panel,
+  html[data-ui-style="glass"] .reader-display-popover,
+  html[data-ui-style="glass"] .toast,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card {
+    background-color: var(--bg-card);
+  }
+
+  html[data-theme][data-ui-style="glass"] .bible-multi-selection-bar {
+    background: var(--jw-blue-pale);
+  }
+
+  html[data-ui-style="glass"] .jw-nav-item.active {
+    background: var(--bg-nav-hover);
+  }
+
+  html[data-ui-style="glass"] .hero-cta-primary {
+    background: #ffffff;
+  }
 }
 
-/* Augmenter le contraste : bordures franches, moins de translucidité. */
+/* Augmenter le contraste : bordures franches, surfaces nettes, sans flou. */
 @media (prefers-contrast: more) {
   html[data-theme][data-ui-style="glass"] {
     --lg-surface: var(--bg-card);
     --lg-surface-strong: var(--bg-card);
+    --lg-surface-toolbar: var(--bg-card-elevated);
     --lg-surface-control: var(--bg-card-elevated);
+    --lg-nested-surface: var(--bg-card-elevated);
     --lg-nav-surface: var(--bg-nav);
     --lg-dark-surface: var(--bg-nav);
+    --lg-clear-surface: #0f172a;
+    --lg-clear-surface-hover: #172554;
+    --lg-media-pill-bg: #0f172a;
+    --lg-media-overlay-bg: #0f172a;
+    --lg-clear-border: rgba(255, 255, 255, 0.85);
+    --lg-clear-blur: none;
+    --lg-blur: none;
     --lg-border: var(--border-input);
     --lg-border-strong: var(--text-secondary);
+    --lg-ring: 0 0 0 1px var(--border-input);
+  }
+
+  html[data-ui-style="glass"] body::before,
+  html[data-ui-style="glass"] body::after {
+    display: none;
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap::before,
+  html[data-ui-style="glass"] .jw-primary-nav::before,
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell::before,
+  html[data-ui-style="glass"] .global-audio-bar::before,
+  html[data-ui-style="glass"] .mobile-bottom-nav::before,
+  html[data-ui-style="glass"] .peek-modal::before,
+  html[data-ui-style="glass"] .cmd-palette-modal::before,
+  html[data-ui-style="glass"] .ai-drawer-modal::before,
+  html[data-ui-style="glass"] .lightbox-modal::before,
+  html[data-ui-style="glass"] .global-study-panel::before,
+  html[data-ui-style="glass"] .audio-queue-drawer::before,
+  html[data-ui-style="glass"] .jwl-context-menu::before,
+  html[data-ui-style="glass"] .dfwol-hover-popover::before,
+  html[data-ui-style="glass"] .text-selection-toolbar::before,
+  html[data-ui-style="glass"] .in-reader-find-bar::before,
+  html[data-ui-style="glass"] .reader-display-popover::before,
+  html[data-ui-style="glass"] .toast::before,
+  html[data-ui-style="glass"] .jw-footer::before,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card::before,
+  html[data-ui-style="glass"] .jwl-gem-fab::before,
+  html[data-ui-style="glass"] .hero-pill-btn::before,
+  html[data-ui-style="glass"] .hero-metric-card::before,
+  html[data-ui-style="glass"] .bible-toolbar::before,
+  html[data-ui-style="glass"] .bible-multi-selection-bar::before,
+  html[data-ui-style="glass"] .batch-actions-bar::before,
+  html[data-ui-style="glass"] .batch-rsg-toolbar::before,
+  html[data-ui-style="glass"] .jwl-drill-header::before,
+  html[data-ui-style="glass"] .video-stage-header::before,
+  html[data-ui-style="glass"] .video-browser-controls::before,
+  html[data-ui-style="glass"] .subtitle-export-bar::before,
+  html[data-ui-style="glass"] .operator-toolbar::before,
+  html[data-ui-style="glass"] .search-action-bar::before,
+  html[data-ui-style="glass"] .audio-cat-actions-bar::before,
+  html[data-ui-style="glass"] .notes-tag-filter-bar::before,
+  html[data-ui-style="glass"] .sb-chat-topbar::before,
+  html[data-ui-style="glass"] .sb-chat-form::before,
+  html[data-ui-style="glass"] .reader-toolbar::before {
+    display: none;
   }
 
   html[data-ui-style="glass"] .jw-header-top-wrap,
+  html[data-ui-style="glass"] .jw-primary-nav,
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell,
+  html[data-ui-style="glass"] .global-audio-bar,
   html[data-ui-style="glass"] .mobile-bottom-nav,
   html[data-ui-style="glass"] .peek-modal,
   html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .ai-drawer-modal,
+  html[data-ui-style="glass"] .lightbox-modal,
   html[data-ui-style="glass"] .toast,
   html[data-ui-style="glass"] .jwl-context-menu,
   html[data-ui-style="glass"] .dfwol-hover-popover,
   html[data-ui-style="glass"] .text-selection-toolbar,
   html[data-ui-style="glass"] .in-reader-find-bar,
   html[data-ui-style="glass"] .audio-queue-drawer,
-  html[data-ui-style="glass"] .global-study-panel {
+  html[data-ui-style="glass"] .global-study-panel,
+  html[data-ui-style="glass"] .reader-display-popover,
+  html[data-ui-style="glass"] .jw-footer,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card,
+  html[data-ui-style="glass"] .hero-streak-pill,
+  html[data-ui-style="glass"] .hero-pill-btn,
+  html[data-ui-style="glass"] .hero-metric-card,
+  html[data-ui-style="glass"] .video-duration-pill,
+  html[data-ui-style="glass"] .video-play-overlay,
+  html[data-ui-style="glass"] .jwl-media-dur,
+  html[data-ui-style="glass"] .jwl-media-dl-overlay,
+  html[data-ui-style="glass"] .bible-toolbar,
+  html[data-ui-style="glass"] .bible-multi-selection-bar,
+  html[data-ui-style="glass"] .batch-actions-bar,
+  html[data-ui-style="glass"] .batch-rsg-toolbar,
+  html[data-ui-style="glass"] .jwl-drill-header,
+  html[data-ui-style="glass"] .video-stage-header,
+  html[data-ui-style="glass"] .video-browser-controls,
+  html[data-ui-style="glass"] .subtitle-export-bar,
+  html[data-ui-style="glass"] .operator-toolbar,
+  html[data-ui-style="glass"] .search-action-bar,
+  html[data-ui-style="glass"] .audio-cat-actions-bar,
+  html[data-ui-style="glass"] .notes-tag-filter-bar,
+  html[data-ui-style="glass"] .sb-chat-topbar,
+  html[data-ui-style="glass"] .sb-chat-form,
+  html[data-ui-style="glass"] .reader-toolbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap,
+  html[data-ui-style="glass"] .jw-primary-nav,
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell,
+  html[data-ui-style="glass"] .global-audio-bar,
+  html[data-ui-style="glass"] .mobile-bottom-nav,
+  html[data-ui-style="glass"] .peek-modal,
+  html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .ai-drawer-modal,
+  html[data-ui-style="glass"] .lightbox-modal,
+  html[data-ui-style="glass"] .toast,
+  html[data-ui-style="glass"] .jwl-context-menu,
+  html[data-ui-style="glass"] .dfwol-hover-popover,
+  html[data-ui-style="glass"] .text-selection-toolbar,
+  html[data-ui-style="glass"] .in-reader-find-bar,
+  html[data-ui-style="glass"] .audio-queue-drawer,
+  html[data-ui-style="glass"] .global-study-panel,
+  html[data-ui-style="glass"] .reader-display-popover,
+  html[data-ui-style="glass"] .jw-footer,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card,
+  html[data-ui-style="glass"] .hero-streak-pill,
+  html[data-ui-style="glass"] .hero-pill-btn,
+  html[data-ui-style="glass"] .hero-metric-card,
+  html[data-ui-style="glass"] .video-duration-pill,
+  html[data-ui-style="glass"] .jwl-media-dur,
+  html[data-ui-style="glass"] .jwl-media-dl-overlay,
+  html[data-ui-style="glass"] .bible-toolbar,
+  html[data-ui-style="glass"] .bible-multi-selection-bar,
+  html[data-ui-style="glass"] .batch-actions-bar,
+  html[data-ui-style="glass"] .batch-rsg-toolbar,
+  html[data-ui-style="glass"] .jwl-drill-header,
+  html[data-ui-style="glass"] .video-stage-header,
+  html[data-ui-style="glass"] .video-browser-controls,
+  html[data-ui-style="glass"] .subtitle-export-bar,
+  html[data-ui-style="glass"] .operator-toolbar,
+  html[data-ui-style="glass"] .search-action-bar,
+  html[data-ui-style="glass"] .audio-cat-actions-bar,
+  html[data-ui-style="glass"] .notes-tag-filter-bar,
+  html[data-ui-style="glass"] .sb-chat-topbar,
+  html[data-ui-style="glass"] .sb-chat-form,
+  html[data-ui-style="glass"] .reader-toolbar,
+  html[data-ui-style="glass"] .jwl-gem-fab,
+  html[data-ui-style="glass"] .audio-play-fab,
+  html[data-ui-style="glass"] .btn-primary,
+  html[data-ui-style="glass"] .btn-ai-chip {
     border-width: 2px;
+  }
+
+  html[data-ui-style="glass"] .peek-modal,
+  html[data-ui-style="glass"] .cmd-palette-modal,
+  html[data-ui-style="glass"] .ai-drawer-modal,
+  html[data-ui-style="glass"] .lightbox-modal,
+  html[data-ui-style="glass"] .jwl-context-menu,
+  html[data-ui-style="glass"] .dfwol-hover-popover,
+  html[data-ui-style="glass"] .text-selection-toolbar,
+  html[data-ui-style="glass"] .in-reader-find-bar,
+  html[data-ui-style="glass"] .audio-queue-drawer,
+  html[data-ui-style="glass"] .global-study-panel,
+  html[data-ui-style="glass"] .reader-display-popover,
+  html[data-ui-style="glass"] .toast,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card {
+    background-color: var(--bg-card);
+  }
+
+  html[data-theme][data-ui-style="glass"] .bible-multi-selection-bar {
+    background: var(--jw-blue-pale);
+  }
+
+  html[data-ui-style="glass"] .jw-nav-item.active {
+    background: var(--bg-nav-hover);
+  }
+
+  html[data-ui-style="glass"] .hero-cta-primary {
+    background: #ffffff;
   }
 }
 
-/* Réduire les animations : aucune transition sur la couche verre. */
+/* Réduire les animations : aucune transition, aucun rebond, aucun reflet mobile. */
 @media (prefers-reduced-motion: reduce) {
+  html[data-ui-style="glass"] body::before {
+    animation: none;
+  }
+
+  html[data-ui-style="glass"] .jw-header-top-wrap::before,
+  html[data-ui-style="glass"] .jw-primary-nav::before,
+  html[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell::before,
+  html[data-ui-style="glass"] .global-audio-bar::before,
+  html[data-ui-style="glass"] .mobile-bottom-nav::before,
+  html[data-ui-style="glass"] .peek-modal::before,
+  html[data-ui-style="glass"] .cmd-palette-modal::before,
+  html[data-ui-style="glass"] .ai-drawer-modal::before,
+  html[data-ui-style="glass"] .lightbox-modal::before,
+  html[data-ui-style="glass"] .global-study-panel::before,
+  html[data-ui-style="glass"] .audio-queue-drawer::before,
+  html[data-ui-style="glass"] .jwl-context-menu::before,
+  html[data-ui-style="glass"] .dfwol-hover-popover::before,
+  html[data-ui-style="glass"] .text-selection-toolbar::before,
+  html[data-ui-style="glass"] .in-reader-find-bar::before,
+  html[data-ui-style="glass"] .reader-display-popover::before,
+  html[data-ui-style="glass"] .toast::before,
+  html[data-ui-style="glass"] .jw-footer::before,
+  html[data-ui-style="glass"] #standalone-widget-card.widget-preview-card::before,
+  html[data-ui-style="glass"] .jwl-gem-fab::before,
+  html[data-ui-style="glass"] .hero-pill-btn::before,
+  html[data-ui-style="glass"] .hero-metric-card::before,
+  html[data-ui-style="glass"] .bible-toolbar::before,
+  html[data-ui-style="glass"] .bible-multi-selection-bar::before,
+  html[data-ui-style="glass"] .batch-actions-bar::before,
+  html[data-ui-style="glass"] .batch-rsg-toolbar::before,
+  html[data-ui-style="glass"] .jwl-drill-header::before,
+  html[data-ui-style="glass"] .video-stage-header::before,
+  html[data-ui-style="glass"] .video-browser-controls::before,
+  html[data-ui-style="glass"] .subtitle-export-bar::before,
+  html[data-ui-style="glass"] .operator-toolbar::before,
+  html[data-ui-style="glass"] .search-action-bar::before,
+  html[data-ui-style="glass"] .audio-cat-actions-bar::before,
+  html[data-ui-style="glass"] .notes-tag-filter-bar::before,
+  html[data-ui-style="glass"] .sb-chat-topbar::before,
+  html[data-ui-style="glass"] .sb-chat-form::before,
+  html[data-ui-style="glass"] .reader-toolbar::before {
+    transition: none !important;
+  }
+
   html[data-ui-style="glass"] .jw-header-top-wrap,
   html[data-ui-style="glass"] .jw-primary-nav,
   html[data-ui-style="glass"] .jw-nav-item,
+  html[data-ui-style="glass"] .jw-quick-link,
+  html[data-ui-style="glass"] .lang-toggle-btn,
+  html[data-ui-style="glass"] .bible-subtab,
   html[data-ui-style="glass"] .mobile-bottom-nav,
   html[data-ui-style="glass"] .mbn-item,
   html[data-ui-style="glass"] .global-audio-bar,
+  html[data-ui-style="glass"] .audio-pill-btn,
+  html[data-ui-style="glass"] .audio-play-fab,
   html[data-ui-style="glass"] .jwl-context-menu,
-  html[data-ui-style="glass"] .dfwol-hover-popover {
+  html[data-ui-style="glass"] .dfwol-hover-popover,
+  html[data-ui-style="glass"] .lg-sliding-pill,
+  html[data-ui-style="glass"] .jwl-gem-fab,
+  html[data-ui-style="glass"] .btn-primary,
+  html[data-ui-style="glass"] .btn-secondary,
+  html[data-ui-style="glass"] .btn-ghost,
+  html[data-ui-style="glass"] .btn-icon,
+  html[data-ui-style="glass"] .btn-icon-xs,
+  html[data-ui-style="glass"] .btn-icon-mini,
+  html[data-ui-style="glass"] .btn-ai-chip,
+  html[data-ui-style="glass"] .pill-btn,
+  html[data-ui-style="glass"] .chip-btn,
+  html[data-ui-style="glass"] .dt-ref-pill,
+  html[data-ui-style="glass"] .status-pill,
+  html[data-ui-style="glass"] .hero-cta-primary,
+  html[data-ui-style="glass"] .hero-pill-btn,
+  html[data-ui-style="glass"] .hero-metric-card,
+  html[data-ui-style="glass"] .jwl-media-dl-overlay {
     transition: none !important;
     animation: none !important;
   }
+
+  html[data-ui-style="glass"] .lg-sliding-pill {
+    scale: none !important;
+  }
+
+  html[data-ui-style="glass"] .jw-nav-item:active,
+  html[data-ui-style="glass"] .jw-quick-link:active,
+  html[data-ui-style="glass"] .bible-subtab:active,
+  html[data-ui-style="glass"] .mbn-item:active,
+  html[data-ui-style="glass"] .audio-pill-btn:active,
+  html[data-ui-style="glass"] .audio-play-fab:active,
+  html[data-ui-style="glass"] .jwl-gem-fab:active,
+  html[data-ui-style="glass"] .btn-primary:active,
+  html[data-ui-style="glass"] .btn-secondary:active,
+  html[data-ui-style="glass"] .btn-ghost:active,
+  html[data-ui-style="glass"] .btn-icon:active,
+  html[data-ui-style="glass"] .btn-icon-xs:active,
+  html[data-ui-style="glass"] .btn-icon-mini:active,
+  html[data-ui-style="glass"] .btn-ai-chip:active,
+  html[data-ui-style="glass"] .pill-btn:active,
+  html[data-ui-style="glass"] .chip-btn:active,
+  html[data-ui-style="glass"] .dt-ref-pill:active,
+  html[data-ui-style="glass"] .hero-cta-primary:active,
+  html[data-ui-style="glass"] .hero-pill-btn:active,
+  html[data-ui-style="glass"] .hero-metric-card:active,
+  html[data-ui-style="glass"] .jwl-media-dl-overlay:active {
+    transform: none !important;
+  }
 }
 
-/* Appareils modestes : flou réduit pour préserver la fluidité. */
+/* Appareils modestes : flou allégé, halo fixe, sans grain ni reflet dynamique. */
 html.lg-low-end[data-ui-style="glass"] {
-  --lg-blur: blur(16px) saturate(160%);
+  --lg-blur: blur(16px) saturate(170%);
+  --lg-clear-blur: blur(10px) saturate(150%);
 }
 
 html.lg-low-end[data-ui-style="glass"] body::before {
-  opacity: 0.6;
+  animation: none;
+  opacity: 0.7;
+}
+
+html.lg-low-end[data-ui-style="glass"] body::after {
+  display: none;
+}
+
+html.lg-low-end[data-ui-style="glass"] .jw-header-top-wrap::before,
+html.lg-low-end[data-ui-style="glass"] .jw-primary-nav::before,
+html.lg-low-end[data-ui-style="glass"] #tab-study > .card.bible-jwl-shell::before,
+html.lg-low-end[data-ui-style="glass"] .global-audio-bar::before,
+html.lg-low-end[data-ui-style="glass"] .mobile-bottom-nav::before,
+html.lg-low-end[data-ui-style="glass"] .peek-modal::before,
+html.lg-low-end[data-ui-style="glass"] .cmd-palette-modal::before,
+html.lg-low-end[data-ui-style="glass"] .ai-drawer-modal::before,
+html.lg-low-end[data-ui-style="glass"] .lightbox-modal::before,
+html.lg-low-end[data-ui-style="glass"] .global-study-panel::before,
+html.lg-low-end[data-ui-style="glass"] .audio-queue-drawer::before,
+html.lg-low-end[data-ui-style="glass"] .jwl-context-menu::before,
+html.lg-low-end[data-ui-style="glass"] .dfwol-hover-popover::before,
+html.lg-low-end[data-ui-style="glass"] .text-selection-toolbar::before,
+html.lg-low-end[data-ui-style="glass"] .in-reader-find-bar::before,
+html.lg-low-end[data-ui-style="glass"] .reader-display-popover::before,
+html.lg-low-end[data-ui-style="glass"] .toast::before,
+html.lg-low-end[data-ui-style="glass"] .jw-footer::before,
+html.lg-low-end[data-ui-style="glass"] #standalone-widget-card.widget-preview-card::before,
+html.lg-low-end[data-ui-style="glass"] .jwl-gem-fab::before,
+html.lg-low-end[data-ui-style="glass"] .hero-pill-btn::before,
+html.lg-low-end[data-ui-style="glass"] .hero-metric-card::before,
+html.lg-low-end[data-ui-style="glass"] .bible-toolbar::before,
+html.lg-low-end[data-ui-style="glass"] .bible-multi-selection-bar::before,
+html.lg-low-end[data-ui-style="glass"] .batch-actions-bar::before,
+html.lg-low-end[data-ui-style="glass"] .batch-rsg-toolbar::before,
+html.lg-low-end[data-ui-style="glass"] .jwl-drill-header::before,
+html.lg-low-end[data-ui-style="glass"] .video-stage-header::before,
+html.lg-low-end[data-ui-style="glass"] .video-browser-controls::before,
+html.lg-low-end[data-ui-style="glass"] .subtitle-export-bar::before,
+html.lg-low-end[data-ui-style="glass"] .operator-toolbar::before,
+html.lg-low-end[data-ui-style="glass"] .search-action-bar::before,
+html.lg-low-end[data-ui-style="glass"] .audio-cat-actions-bar::before,
+html.lg-low-end[data-ui-style="glass"] .notes-tag-filter-bar::before,
+html.lg-low-end[data-ui-style="glass"] .sb-chat-topbar::before,
+html.lg-low-end[data-ui-style="glass"] .sb-chat-form::before,
+html.lg-low-end[data-ui-style="glass"] .reader-toolbar::before {
+  display: none;
 }

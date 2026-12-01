@@ -95,8 +95,7 @@
     var shouldRun =
       _current === "glass" &&
       !_reducedTransparency() &&
-      !_highContrast() &&
-      !_isLowEnd();
+      !_highContrast();
 
     if (shouldRun) {
       glass.enableLiquidGlass(_quality);
@@ -116,7 +115,7 @@
     _current = next;
 
     document.documentElement.setAttribute("data-ui-style", next);
-    document.documentElement.classList.toggle("lg-low-end", _isLowEnd());
+    document.documentElement.classList.toggle("lg-low-end", next === "glass" && _isLowEnd());
 
     if (persist) _store(next);
 
