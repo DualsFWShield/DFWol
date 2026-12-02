@@ -153,3 +153,88 @@
   border-color: color-mix(in srgb, var(--dfws-accent) 46%, transparent);
   box-shadow: 0 0 18px color-mix(in srgb, var(--dfws-accent) 18%, transparent);
 }
+
+/* Suppress DFWol legacy sliding pill so only DFWS-Core sliding pill renders */
+:root[data-dfws-app="dfwol"] .lg-sliding-pill {
+  display: none !important;
+  position: absolute !important;
+}
+
+html[data-dfws-app="dfwol"][data-ui-style="glass"] .mobile-bottom-nav.has-sliding-pill .mbn-item.active,
+:root[data-dfws-app="dfwol"] .mobile-bottom-nav.has-sliding-pill .mbn-item.active {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+:root[data-dfws-app="dfwol"] .mobile-bottom-nav {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  align-items: center;
+}
+
+:root[data-dfws-app="dfwol"] .mobile-bottom-nav .mbn-item {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.42rem 0.12rem;
+}
+
+:root[data-dfws-app="dfwol"] .mobile-bottom-nav .mbn-item small {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill {
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  padding: 3px;
+  gap: 2px;
+}
+
+@media (max-width: 680px) {
+  html[data-dfws-app="dfwol"] .jw-header-top-wrap {
+    border-radius: 22px !important;
+  }
+
+  :root[data-dfws-app="dfwol"] .jw-header-top {
+    flex-wrap: wrap !important;
+    padding: 0.5rem 0.65rem !important;
+    gap: 0.45rem !important;
+  }
+
+  :root[data-dfws-app="dfwol"] .jw-brand-area {
+    margin-right: auto;
+  }
+
+  :root[data-dfws-app="dfwol"] .omnibar {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  :root[data-dfws-app="dfwol"] #dt-summary-mode-pills {
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  :root[data-dfws-app="dfwol"] #dt-summary-mode-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  :root[data-dfws-app="dfwol"] #dt-summary-mode-pills .pill-btn {
+    flex-shrink: 0;
+  }
+
+  html[data-dfws-app="dfwol"] .jwl-gem-fab {
+    bottom: calc(86px + env(safe-area-inset-bottom)) !important;
+    right: 12px !important;
+  }
+
+  html[data-dfws-app="dfwol"] body.has-audio-bar .jwl-gem-fab {
+    bottom: calc(154px + env(safe-area-inset-bottom)) !important;
+  }
+}
