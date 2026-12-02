@@ -44,6 +44,28 @@ DFWSShell.init({
   registryUrl: `${CDN_BASE}/apps-registry.json`
 });
 
+// Register native DFWol bars & modals for optical SVG Liquid Glass refraction
+DFWSEngine.registerGlassTargets([
+  { selector: '.mobile-bottom-nav', kind: 'bar', depth: 11, strength: 58, chromaticAberration: 3, blur: 2.5, saturate: 1.78, brightness: 1.06 },
+  { selector: '.jw-header-top-wrap', kind: 'header', depth: 10, strength: 50, chromaticAberration: 2, blur: 2.5, saturate: 1.76, brightness: 1.05 },
+  { selector: '.jw-primary-nav', kind: 'bar', depth: 9, strength: 44, chromaticAberration: 2, blur: 2.5, saturate: 1.72, brightness: 1.05 },
+  { selector: '.modal-backdrop:not(.hidden) .peek-modal, .modal-backdrop:not(.hidden) .ai-drawer-modal', kind: 'modal', depth: 14, strength: 64, chromaticAberration: 3, blur: 3.5, saturate: 1.8, brightness: 1.05 }
+]);
+
+// Attach sliding & drag-to-scrub capsules across mobile bottom nav, primary tabs & lang toggle
+const mobileBottomNav = document.querySelector('.mobile-bottom-nav');
+if (mobileBottomNav) {
+  DFWSShell.attachSlidingPill(mobileBottomNav, { itemSelector: '.mbn-item', activeClass: 'active', pillClass: 'dfws-nav-pill' });
+}
+const jwNavTabs = document.querySelector('.jw-nav-tabs');
+if (jwNavTabs) {
+  DFWSShell.attachSlidingPill(jwNavTabs, { itemSelector: '.jw-nav-item', activeClass: 'active', pillClass: 'dfws-sliding-pill' });
+}
+const langGroup = document.querySelector('.lang-toggle-group');
+if (langGroup) {
+  DFWSShell.attachSlidingPill(langGroup, { itemSelector: '.lang-toggle-btn', activeClass: 'active', pillClass: 'dfws-sliding-pill' });
+}
+
 DFWSEngine.onChange((nextState) => {
   if (_syncing) return;
   _syncing = true;

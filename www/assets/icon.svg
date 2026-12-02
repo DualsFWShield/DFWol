@@ -1,31 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <defs>
-    <radialGradient id="dfwolBg" cx="50%" cy="46%" r="68%">
-      <stop offset="0%" stop-color="#22488a"/>
-      <stop offset="65%" stop-color="#142d58"/>
-      <stop offset="100%" stop-color="#102547"/>
-    </radialGradient>
-    <linearGradient id="goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fae093"/>
-      <stop offset="55%" stop-color="#efc058"/>
-      <stop offset="100%" stop-color="#d89626"/>
+    <linearGradient id="bg-dfwol" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#171E2E"/>
+      <stop offset="55%" stop-color="#0C101A"/>
+      <stop offset="100%" stop-color="#06080E"/>
     </linearGradient>
-    <linearGradient id="pageWhite" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="#d8e6fb"/>
+    <radialGradient id="glow-dfwol" cx="50%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#4A6DA7" stop-opacity="0.34"/>
+      <stop offset="65%" stop-color="#7DD3FC" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-dfwol" x1="256" y1="12" x2="256" y2="500" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.44"/>
+      <stop offset="35%" stop-color="#4A6DA7" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="shield-dfwol" x1="256" y1="54" x2="256" y2="462" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A6DA7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="glyph-dfwol" x1="128" y1="110" x2="384" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="38%" stop-color="#4A6DA7"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" fill="url(#dfwolBg)"/>
-  <!-- Halo arc -->
-  <path d="M158 216 A98 98 0 0 1 354 216" stroke="url(#goldStar)" stroke-width="5" stroke-linecap="round" opacity="0.92"/>
-  <!-- 4-pointed guiding compass star -->
-  <path d="M256 144 L270 184 L310 198 L270 212 L256 252 L242 212 L202 198 L242 184 Z" fill="url(#goldStar)"/>
-  <!-- Open book outer pages -->
-  <path d="M154 228 C184 232 222 250 250 284 L250 356 C218 332 182 322 154 320 Z" fill="#9fbbe6" opacity="0.55"/>
-  <path d="M358 228 C328 232 290 250 262 284 L262 356 C294 332 330 322 358 320 Z" fill="#9fbbe6" opacity="0.55"/>
-  <!-- Open book main pages -->
-  <path d="M174 214 C206 218 236 238 252 268 L252 346 C228 322 198 310 174 308 Z" fill="url(#pageWhite)"/>
-  <path d="M338 214 C306 218 276 238 260 268 L260 346 C284 322 314 310 338 308 Z" fill="url(#pageWhite)"/>
-  <!-- Gold bookmark ribbon -->
-  <path d="M244 344 L268 344 L268 380 L256 370 L244 380 Z" fill="url(#goldStar)"/>
+  <!-- Unified DFW Squircle Base -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#bg-dfwol)"/>
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#glow-dfwol)"/>
+  <rect x="19" y="19" width="474" height="474" rx="109" stroke="url(#rim-dfwol)" stroke-width="5"/>
+  <!-- Top Specular Horizon -->
+  <path d="M96 42 C176 28, 336 28, 416 42" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round"/>
+  <!-- Inner DFW Shield Crest -->
+  <path d="M256 64 L408 118 V246 C408 344 338 418 256 448 C174 418 104 344 104 246 V118 Z"
+        fill="url(#shield-dfwol)" stroke="#4A6DA7" stroke-opacity="0.52" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M256 80 L392 128 V244 C392 330 330 398 256 426 C182 398 120 330 120 244 V128 Z"
+        stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" stroke-linejoin="round"/>
+  <!-- App Emblem -->
+    <path d="M164 176 C198 166 232 170 256 188 C280 170 314 166 348 176 V322 C314 312 280 316 256 334 C232 316 198 312 164 322 Z" fill="url(#glyph-dfwol)" fill-opacity="0.22" stroke="url(#glyph-dfwol)" stroke-width="13" stroke-linejoin="round"/>
+  <line x1="256" y1="188" x2="256" y2="334" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+  <path d="M192 218 H230 M192 252 H230 M282 218 H320 M282 252 H320" stroke="#FFFFFF" stroke-opacity="0.85" stroke-width="10" stroke-linecap="round"/>
+  <!-- Signature DFW Status Pip -->
+  <circle cx="256" cy="404" r="7" fill="#4A6DA7"/>
 </svg>

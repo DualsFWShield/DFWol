@@ -59,6 +59,51 @@
   -webkit-backdrop-filter: none;
 }
 
+/* Liquid Glass */
+:root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .jw-header-top-wrap,
+:root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .jw-primary-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .mobile-bottom-nav {
+  background: var(--dfws-lg-surface-strong, var(--dfws-surface-glass));
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  border-color: var(--dfws-lg-border-chrome, var(--dfws-border-strong));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-lg-shadow);
+}
+
+:root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .mobile-bottom-nav {
+  left: max(12px, var(--dfws-safe-left));
+  right: max(12px, var(--dfws-safe-right));
+  bottom: max(10px, var(--dfws-safe-bottom));
+  width: auto;
+  border-radius: 999px;
+  border: 1px solid var(--dfws-lg-border-chrome, var(--dfws-border-strong));
+  padding: 5px;
+}
+
+:root[data-dfws-app="dfwol"] .mobile-bottom-nav.has-sliding-pill .mbn-item,
+:root[data-dfws-app="dfwol"] .jw-nav-tabs.has-sliding-pill .jw-nav-item,
+:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill .lang-toggle-btn {
+  position: relative;
+  z-index: 2;
+  border-radius: 999px;
+}
+
+:root[data-dfws-app="dfwol"] .mobile-bottom-nav.has-sliding-pill .mbn-item.active,
+:root[data-dfws-app="dfwol"] .jw-nav-tabs.has-sliding-pill .jw-nav-item.active,
+:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill .lang-toggle-btn.active {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+:root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .peek-modal,
+:root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .ai-drawer-modal {
+  background: var(--dfws-lg-modal-surface, var(--dfws-surface));
+  backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  -webkit-backdrop-filter: var(--dfws-lg-backdrop-filter, var(--dfws-lg-blur, blur(22px) saturate(185%)));
+  border: 1px solid var(--dfws-lg-border-strong, var(--dfws-border-strong));
+  box-shadow: var(--dfws-lg-specular), var(--dfws-shadow-lg);
+}
+
 /* Nothing OS */
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] body,
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-header-top-wrap,

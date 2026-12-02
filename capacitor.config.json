@@ -1,6 +1,6 @@
 {
   "appId": "org.dfwol.app",
-  "appName": "DFWol Studio",
+  "appName": "DFWol",
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
