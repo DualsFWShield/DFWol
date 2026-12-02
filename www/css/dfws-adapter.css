@@ -1,0 +1,119 @@
+/* ==========================================================================
+   dfws-adapter.css — DFWS-Core Integration Layer for DFWol Studio
+   ========================================================================== */
+
+:root[data-dfws-app="dfwol"] {
+  --dfws-z-backdrop: 890;
+  --dfws-z-modal: 900;
+  --dfws-z-switcher: 950;
+  --dfws-z-toast: 1000;
+}
+
+:root[data-dfws-app="dfwol"],
+:root[data-dfws-app="dfwol"][data-theme="light"],
+:root[data-dfws-app="dfwol"][data-theme="dark"] {
+  --jw-blue: var(--dfws-accent);
+  --jw-blue-hover: color-mix(in srgb, var(--dfws-accent) 85%, #ffffff);
+  --jw-blue-pale: var(--dfws-accent-soft);
+  --jw-blue-link: var(--dfws-accent);
+
+  --bg-app: var(--dfws-bg);
+  --bg-header-top: var(--dfws-surface-glass);
+  --bg-nav: var(--dfws-bg-elevated);
+  --bg-card: var(--dfws-surface);
+  --bg-card-elevated: var(--dfws-surface-2);
+  --bg-input: var(--dfws-surface-2);
+
+  --border-subtle: var(--dfws-border);
+  --border-input: var(--dfws-border-strong);
+  --border-focus: var(--dfws-accent);
+
+  --text-primary: var(--dfws-text);
+  --text-secondary: var(--dfws-text-secondary);
+  --text-muted: var(--dfws-text-muted);
+
+  --accent-primary: var(--dfws-accent);
+  --accent-emerald: var(--dfws-success);
+  --accent-amber: var(--dfws-warning);
+  --accent-danger: var(--dfws-danger);
+
+  --font-sans: var(--dfws-font-main);
+  --radius-card: var(--dfws-radius-card);
+  --radius-btn: var(--dfws-radius-sm);
+}
+
+:root[data-dfws-app="dfwol"] body {
+  background-color: var(--dfws-bg);
+  color: var(--dfws-text);
+  font-family: var(--dfws-font-main);
+}
+
+/* Standard */
+:root[data-dfws-app="dfwol"][data-dfws-style="standard"] .jw-header-top-wrap,
+:root[data-dfws-app="dfwol"][data-dfws-style="standard"] .jw-primary-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="standard"] .mobile-bottom-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="standard"] .card {
+  background: var(--dfws-surface);
+  border-color: var(--dfws-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Nothing OS */
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] body,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-header-top-wrap,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-primary-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .mobile-bottom-nav {
+  background: #000000 !important;
+  border-color: #262626 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] body,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .jw-header-top-wrap,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .jw-primary-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .mobile-bottom-nav {
+  background: #ffffff !important;
+  border-color: #d4d4d4 !important;
+}
+
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .card,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .peek-modal {
+  background: #121212 !important;
+  border: 1px solid #262626 !important;
+  box-shadow: none !important;
+}
+
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .card,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .peek-modal {
+  background: #f5f5f5 !important;
+  border-color: #d4d4d4 !important;
+}
+
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-site-name,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] h1,
+:root[data-dfws-app="dfwol"][data-dfws-style="nothing"] h2 {
+  font-family: var(--dfws-font-display) !important;
+}
+
+/* Flat */
+:root[data-dfws-app="dfwol"][data-dfws-style="flat"] .jw-header-top-wrap,
+:root[data-dfws-app="dfwol"][data-dfws-style="flat"] .jw-primary-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="flat"] .mobile-bottom-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="flat"] .card {
+  background: var(--dfws-surface) !important;
+  border: 1.5px solid var(--dfws-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Neon */
+:root[data-dfws-app="dfwol"][data-dfws-style="neon"] .jw-header-top-wrap,
+:root[data-dfws-app="dfwol"][data-dfws-style="neon"] .jw-primary-nav,
+:root[data-dfws-app="dfwol"][data-dfws-style="neon"] .card {
+  border-color: color-mix(in srgb, var(--dfws-accent) 46%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--dfws-accent) 18%, transparent);
+}

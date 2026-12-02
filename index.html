@@ -1,20 +1,39 @@
 <!DOCTYPE html>
-<html lang="fr" data-theme="light" data-ui-style="glass">
+<html
+  lang="fr"
+  data-theme="light"
+  data-ui-style="glass"
+  data-dfws-app="dfwol"
+  data-dfws-default-style="liquid-glass"
+  data-dfws-default-preset="light"
+  data-dfws-default-accent="#4a6da7"
+>
 <head>
   <meta charset="UTF-8" />
   <script>
     /* Applique le thème et le style d'interface avant le premier rendu (anti-flash). */
     (function () {
       try {
+        var r = document.documentElement;
+        var dfwsRaw = localStorage.getItem("dfws_theme_v1_dfwol") || localStorage.getItem("dfws_theme_v1_shared");
+        if (dfwsRaw) {
+          var ds = JSON.parse(dfwsRaw);
+          r.setAttribute("data-dfws-style", ds.style || r.getAttribute("data-dfws-default-style") || "liquid-glass");
+          r.setAttribute("data-dfws-preset", ds.preset || r.getAttribute("data-dfws-default-preset") || "light");
+          if (ds.preset === "light") r.setAttribute("data-dfws-scheme", "light");
+        } else {
+          r.setAttribute("data-dfws-style", "liquid-glass");
+          r.setAttribute("data-dfws-preset", "light");
+        }
         var raw = localStorage.getItem("dfwol_studio_state_v3");
         if (raw) {
           var saved = JSON.parse(raw);
           if (saved && (saved.theme === "light" || saved.theme === "dark")) {
-            document.documentElement.setAttribute("data-theme", saved.theme);
+            r.setAttribute("data-theme", saved.theme);
           }
         }
         var ui = localStorage.getItem("dfwol_ui_style");
-        document.documentElement.setAttribute("data-ui-style", ui === "classic" ? "classic" : "glass");
+        r.setAttribute("data-ui-style", ui === "classic" ? "classic" : "glass");
       } catch (e) {}
     })();
   </script>
@@ -37,8 +56,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
+  <link rel="stylesheet" href="https://ui.dualsfwshield.be/DFWS-Core/css/dfws-core.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/liquid-glass.css" />
+  <link rel="stylesheet" href="css/dfws-adapter.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-to-content">Aller au contenu principal</a>
@@ -121,6 +142,8 @@
             <button type="button" id="btn-header-settings" class="btn-icon" title="Paramètres &amp; Clé IA" aria-label="Paramètres">
               <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.75"/><path fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
+            <button type="button" id="btn-dfwol-appearance" class="btn-icon" title="Apparence &amp; Thème DFWS" aria-label="Apparence &amp; Thème DFWS">🎨</button>
+            <button type="button" id="btn-dfwol-switcher" class="btn-icon" title="Suite DFWApps" aria-label="Ouvrir le sélecteur d'applications DFWApps">⊞</button>
             <button type="button" id="btn-cmd-palette" class="btn-ghost btn-xs desktop-only-flex" title="Commandes rapides (Ctrl+K)" aria-label="Palette de commandes Ctrl+K">
               <kbd>Ctrl+K</kbd>
             </button>
@@ -1818,5 +1841,6 @@
   <script src="js/liquid-glass.js"></script>
   <script src="js/ui-style.js"></script>
   <script src="js/app.js"></script>
+  <script type="module" src="js/dfws-bridge.js"></script>
 </body>
 </html>

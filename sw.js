@@ -2,13 +2,14 @@
    DFWol Studio v3 — Service Worker PWA (Cache Hors-Ligne & Support Web Widgets)
    ========================================================================== */
 
-const CACHE_NAME = "dfwol-studio-cache-v16";
+const CACHE_NAME = "dfwol-studio-cache-v17";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./css/styles.css",
   "./css/liquid-glass.css",
+  "./css/dfws-adapter.css",
   "./js/net-client.js",
   "./js/bible-data.js",
   "./js/search-engine.js",
@@ -23,6 +24,7 @@ const STATIC_ASSETS = [
   "./js/spiritual-brother.js",
   "./js/liquid-glass.js",
   "./js/ui-style.js",
+  "./js/dfws-bridge.js",
   "./js/app.js",
   "./assets/icon.svg",
   "./assets/hero-editorial.jpg",
@@ -63,7 +65,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   // Ne jamais mettre en cache l'endpoint proxy/tts local ou les flux vidéo/audio volumineux
-  if (url.pathname.startsWith("/api/proxy") || url.pathname.startsWith("/api/tts") || url.origin !== self.location.origin) {
+  const isDfwsCore = url.href.startsWith("https://ui.dualsfwshield.be/DFWS-Core/");
+  if (url.pathname.startsWith("/api/proxy") || url.pathname.startsWith("/api/tts") || (!isDfwsCore && url.origin !== self.location.origin)) {
     return;
   }
 
