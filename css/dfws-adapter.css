@@ -82,7 +82,9 @@
 
 :root[data-dfws-app="dfwol"] .mobile-bottom-nav.has-sliding-pill .mbn-item,
 :root[data-dfws-app="dfwol"] .jw-nav-tabs.has-sliding-pill .jw-nav-item,
-:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill .lang-toggle-btn {
+:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill .lang-toggle-btn,
+:root[data-dfws-app="dfwol"] #dt-summary-mode-pills.has-sliding-pill .pill-btn,
+:root[data-dfws-app="dfwol"] #bible-subtabs.has-sliding-pill .bible-subtab {
   position: relative;
   z-index: 2;
   border-radius: 999px;
@@ -90,9 +92,12 @@
 
 :root[data-dfws-app="dfwol"] .mobile-bottom-nav.has-sliding-pill .mbn-item.active,
 :root[data-dfws-app="dfwol"] .jw-nav-tabs.has-sliding-pill .jw-nav-item.active,
-:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill .lang-toggle-btn.active {
+:root[data-dfws-app="dfwol"] .lang-toggle-group.has-sliding-pill .lang-toggle-btn.active,
+:root[data-dfws-app="dfwol"] #dt-summary-mode-pills.has-sliding-pill .pill-btn.active,
+:root[data-dfws-app="dfwol"] #bible-subtabs.has-sliding-pill .bible-subtab.active {
   background: transparent !important;
   box-shadow: none !important;
+  border-color: transparent !important;
 }
 
 :root[data-dfws-app="dfwol"][data-dfws-style="liquid-glass"] .peek-modal,
@@ -109,32 +114,18 @@
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-header-top-wrap,
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-primary-nav,
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .mobile-bottom-nav {
-  background: #000000 !important;
-  border-color: #262626 !important;
+  background: var(--dfws-bg) !important;
+  border-color: var(--dfws-border) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
 
-:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] body,
-:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .jw-header-top-wrap,
-:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .jw-primary-nav,
-:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .mobile-bottom-nav {
-  background: #ffffff !important;
-  border-color: #d4d4d4 !important;
-}
-
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .card,
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .peek-modal {
-  background: #121212 !important;
-  border: 1px solid #262626 !important;
+  background: var(--dfws-surface) !important;
+  border: 1px solid var(--dfws-border) !important;
   box-shadow: none !important;
-}
-
-:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .card,
-:root[data-dfws-app="dfwol"][data-dfws-style="nothing"][data-dfws-scheme="light"] .peek-modal {
-  background: #f5f5f5 !important;
-  border-color: #d4d4d4 !important;
 }
 
 :root[data-dfws-app="dfwol"][data-dfws-style="nothing"] .jw-site-name,

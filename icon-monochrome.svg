@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <mask id="dfws-mono-cut-dfwol">
+      <rect width="1024" height="1024" fill="black" />
+      <g fill="white">
+        <path d="M 242,356 V 692 C 334,668 456,672 512,708 C 568,672 690,668 782,692 V 356 C 696,320 568,324 512,362 C 456,324 328,320 242,356 Z" />
+      </g>
+      <g fill="black" stroke="black" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M 684,234 C 692,306 710,324 782,332 C 710,340 692,358 684,430 C 676,358 658,340 586,332 C 658,324 676,306 684,234 Z" />
+      </g>
+    </mask>
+  </defs>
+  <g fill="#FFFFFF" mask="url(#dfws-mono-cut-dfwol)">
+    <rect width="1024" height="1024" />
+  </g>
+  <g fill="#FFFFFF">
+    <path d="M 684,234 C 692,306 710,324 782,332 C 710,340 692,358 684,430 C 676,358 658,340 586,332 C 658,324 676,306 684,234 Z" />
+  </g>
+</svg>

@@ -97,15 +97,35 @@ if (fs.existsSync(manifestPath)) {
         </receiver>
     </application>`;
     manifest = manifest.replace("</application>", receiverBlock);
-    fs.writeFileSync(manifestPath, manifest, "utf8");
-    console.log("[DFWol] Receiver DailyTextWidgetProvider injecté dans AndroidManifest.xml.");
   }
+  if (!manifest.includes('android:scheme="dfws-dfwol"')) {
+    const deepFilter = `
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="dfws-dfwol" android:host="open" />
+            </intent-filter>`;
+    manifest = manifest.replace("</activity>", `${deepFilter}\n        </activity>`);
+  }
+  if (!manifest.includes("<queries>")) {
+    const pkgs = [
+      "be.dualsfwshield.dfwstore","be.beerdex.app.online","be.beerdex.app.offline","co.median.android.yeenpjz",
+      "com.dualsfwshield.dfwatch","org.dfwol.app","be.dualsfwshield.dfwshare","be.dualsfwshield.dfwmaps",
+      "be.dualsfwshield.dfwvoid","be.dualsfwshield.dfwupdown","be.dualsfwshield.dfwcode","be.dualsfwshield.dfwblur",
+      "be.dualsfwshield.dfwchess","be.dualsfwshield.dfwspotify","be.dualsfwshield.dfwprofiler","be.dualsfwshield.dfwpersona"
+    ].map((id) => `        <package android:name="${id}" />`).join("\n");
+    manifest = manifest.replace("</manifest>", `\n    <queries>\n${pkgs}\n        <intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent>\n    </queries>\n</manifest>`);
+  }
+  fs.writeFileSync(manifestPath, manifest, "utf8");
+  console.log("[DFWol] AndroidManifest.xml mis à jour (Widget + deep-link + queries).");
 }
 
 // 3. Configurer versionCode, versionName et signature release dans android/app/build.gradle
 if (fs.existsSync(BUILD_GRADLE)) {
   let gradle = fs.readFileSync(BUILD_GRADLE, "utf8");
-  const versionCode = process.env.ANDROID_VERSION_CODE || "1";
+  const rawCode = Number(process.env.ANDROID_VERSION_CODE || "1");
+  const versionCode = Number.isFinite(rawCode) ? 100 + rawCode : 101;
   const versionName = process.env.ANDROID_VERSION_NAME || PKG_JSON.version || "3.0.0";
 
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);

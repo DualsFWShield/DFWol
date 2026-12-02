@@ -80,6 +80,7 @@ jobs:
           SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           SECRET_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          EPHEMERAL="false"
           if [ -n "$SECRET_KEYSTORE_B64" ]; then
             printf '%s' "$SECRET_KEYSTORE_B64" | base64 --decode > "$GITHUB_WORKSPACE/android/app/release.keystore"
             echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/android/app/release.keystore" >> "$GITHUB_ENV"
@@ -87,7 +88,8 @@ jobs:
             echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=$SECRET_KEY_PASSWORD" >> "$GITHUB_ENV"
           else
-            echo "Aucun secret ANDROID_KEYSTORE_BASE64 détecté : génération d'un keystore de signature CI."
+            echo "::warning::ANDROID_KEYSTORE_BASE64 non configuré : signature CI éphémère utilisée."
+            EPHEMERAL="true"
             keytool -genkeypair -v \
               -keystore "$GITHUB_WORKSPACE/android/app/ci-release.keystore" \
               -storepass dfwol-ci-keystore \
@@ -100,19 +102,35 @@ jobs:
             echo "KEY_ALIAS=dfwol-ci" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=dfwol-ci-keystore" >> "$GITHUB_ENV"
           fi
+          echo "EPHEMERAL_SIG=$EPHEMERAL" >> "$GITHUB_ENV"
 
-      - name: Build Debug APK, Release APK, and Release AAB
+      - name: Build Release APK and Release AAB
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug assembleRelease bundleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Collect APK & AAB artifacts
+      - name: Collect APK & AAB artifacts + release-meta.json
         run: |
           mkdir -p dist-android
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist-android/DFWol-debug.apk
           cp android/app/build/outputs/apk/release/app-release.apk dist-android/DFWol-release.apk
           cp android/app/build/outputs/bundle/release/app-release.aab dist-android/DFWol-release.aab
+          APKSIGNER="$(ls -1 "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)"
+          "$APKSIGNER" verify dist-android/DFWol-release.apk
+          CERT_SHA256=$("$APKSIGNER" verify --print-certs dist-android/DFWol-release.apk | grep -m1 "SHA-256 digest" | awk '{print $NF}')
+          node -e "
+            const fs = require('fs');
+            fs.writeFileSync('dist-android/release-meta.json', JSON.stringify({
+              appId: 'dfwol',
+              packageId: 'org.dfwol.app',
+              versionCode: Number('${{ github.run_number }}') + 100,
+              versionName: '${{ env.RELEASE_TAG }}'.replace(/^v/, ''),
+              apkName: 'DFWol-release.apk',
+              certSha256: '$CERT_SHA256',
+              ephemeralSignature: '${{ env.EPHEMERAL_SIG }}' === 'true',
+              builtAt: new Date().toISOString()
+            }, null, 2));
+          "
           ls -lh dist-android/
 
       - name: Upload APK & AAB artifacts
@@ -128,7 +146,7 @@ jobs:
           name: DFWol ${{ env.RELEASE_TAG }}
           make_latest: true
           files: |
-            dist-android/DFWol-debug.apk
             dist-android/DFWol-release.apk
             dist-android/DFWol-release.aab
+            dist-android/release-meta.json
           generate_release_notes: true

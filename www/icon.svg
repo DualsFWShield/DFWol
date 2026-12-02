@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="dfws-base-dfwol" x1="0" y1="0" x2="0" y2="1" gradientTransform="rotate(15 0.5 0.5)">
+      <stop offset="0%" stop-color="#1A1D24" />
+      <stop offset="100%" stop-color="#111318" />
+    </linearGradient>
+    <linearGradient id="dfws-bevel-dfwol" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.08" />
+      <stop offset="32%" stop-color="#FFFFFF" stop-opacity="0.02" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+    <filter id="dfws-fg-shadow-dfwol" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+    </filter>
+        <linearGradient id="ol-cover" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7B6DE0" />
+      <stop offset="100%" stop-color="#6052BF" />
+    </linearGradient>
+    <linearGradient id="ol-page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#DCE0FA" />
+    </linearGradient>
+    <linearGradient id="ol-star" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A699FF" />
+      <stop offset="100%" stop-color="#7F70E8" />
+    </linearGradient>
+  </defs>
+  <!-- Layer 1: Matte Graphite Squircle Base + 2px 8% Top Bevel -->
+  <path d="M 256,12 H 768 C 940,12 1012,84 1012,256 V 768 C 1012,940 940,1012 768,1012 H 256 C 84,1012 12,940 12,768 V 256 C 12,84 84,12 256,12 Z" fill="url(#dfws-base-dfwol)" stroke="url(#dfws-bevel-dfwol)" stroke-width="2" />
+  <!-- Layer 2: Symbol Back Plane (10% satin gradient, zero neon stroke) -->
+  <g>
+        <rect x="242" y="346" width="540" height="360" rx="44" fill="url(#ol-cover)" />
+    <path d="M 512,356 C 464,316 346,312 268,342 V 660 C 346,634 464,638 512,676 C 560,638 678,634 756,660 V 342 C 678,312 560,316 512,356 Z" fill="url(#ol-page)" />
+    <line x1="512" y1="358" x2="512" y2="672" stroke="#C5CAED" stroke-width="6" />
+  </g>
+  <!-- Layer 3: Symbol Foreground Plane (2.5D overlap + soft shadow dy=+8 blur=16 28% black + 12% top highlight) -->
+  <g filter="url(#dfws-fg-shadow-dfwol)">
+        <path d="M 684,234 C 692,306 710,324 782,332 C 710,340 692,358 684,430 C 676,358 658,340 586,332 C 658,324 676,306 684,234 Z" fill="url(#ol-star)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" />
+  </g>
+</svg>

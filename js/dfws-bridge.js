@@ -65,6 +65,14 @@ const langGroup = document.querySelector('.lang-toggle-group');
 if (langGroup) {
   DFWSShell.attachSlidingPill(langGroup, { itemSelector: '.lang-toggle-btn', activeClass: 'active', pillClass: 'dfws-sliding-pill' });
 }
+const dtModePills = document.getElementById('dt-summary-mode-pills');
+if (dtModePills) {
+  DFWSShell.attachSlidingPill(dtModePills, { itemSelector: '.pill-btn', activeClass: 'active', pillClass: 'dfws-sliding-pill' });
+}
+const bibleSubtabs = document.getElementById('bible-subtabs');
+if (bibleSubtabs) {
+  DFWSShell.attachSlidingPill(bibleSubtabs, { itemSelector: '.bible-subtab', activeClass: 'active', pillClass: 'dfws-sliding-pill' });
+}
 
 DFWSEngine.onChange((nextState) => {
   if (_syncing) return;
