@@ -116,3 +116,64 @@ document.getElementById('btn-dfwol-appearance')?.addEventListener('click', () =>
     });
   }
 });
+
+// Auto-hide "Étude individuelle" FAB on scroll down, idle, or inside the Study tab
+function setupAutoHideStudyFab() {
+  const fab = document.getElementById('jwl-gem-fab') || document.querySelector('.jwl-gem-fab');
+  if (!fab) return;
+
+  let lastY = window.scrollY || 0;
+  let idleTimer = 0;
+
+  const isStudyTabActive = () => {
+    const studyTab = document.getElementById('tab-study');
+    return Boolean(studyTab && studyTab.classList.contains('active'));
+  };
+
+  const hideFab = () => {
+    fab.classList.add('is-autohidden');
+  };
+
+  const resetIdle = () => {
+    clearTimeout(idleTimer);
+    if (!isStudyTabActive()) {
+      idleTimer = setTimeout(hideFab, 3500);
+    }
+  };
+
+  const showFab = () => {
+    if (isStudyTabActive()) {
+      hideFab();
+      return;
+    }
+    fab.classList.remove('is-autohidden');
+    resetIdle();
+  };
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY || 0;
+    const delta = y - lastY;
+    lastY = y;
+    if (isStudyTabActive() || (y > 32 && delta > 4)) {
+      hideFab();
+      return;
+    }
+    if (delta < -6 || y <= 16) {
+      showFab();
+    }
+  }, { passive: true });
+
+  document.addEventListener('click', (e) => {
+    if (e.target?.closest?.('.mbn-item, .jw-nav-item')) {
+      requestAnimationFrame(() => {
+        if (isStudyTabActive()) hideFab();
+        else showFab();
+      });
+    }
+  });
+
+  if (isStudyTabActive()) hideFab();
+  else resetIdle();
+}
+
+setupAutoHideStudyFab();

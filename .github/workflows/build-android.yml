@@ -71,6 +71,34 @@ jobs:
           npx cap add android
           npx cap sync android
           node scripts/apply-android-widget.js
+          mkdir -p assets
+          node -e '
+            const fs = require("fs");
+            const sharp = require("sharp");
+            (async () => {
+              const svg = fs.readFileSync("icon.svg");
+              const mono = fs.readFileSync("icon-monochrome.svg");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-only.png");
+              await sharp(svg).resize(1024, 1024).png().toFile("assets/icon-foreground.png");
+              await sharp(mono).resize(1024, 1024).png().toFile("assets/icon-monochrome.png");
+              await sharp({ create: { width: 1024, height: 1024, channels: 4, background: "#111318" } }).png().toFile("assets/icon-background.png");
+              const centered = await sharp(svg).resize(640, 640).png().toBuffer();
+              await sharp({ create: { width: 2732, height: 2732, channels: 4, background: "#0A0A0A" } })
+                .composite([{ input: centered, gravity: "center" }])
+                .png()
+                .toFile("assets/splash.png");
+            })().catch((err) => { console.error(err); process.exit(1); });
+          '
+          rm -f android/app/src/main/res/drawable/ic_launcher_monochrome.xml
+          npx @capacitor/assets generate --android || true
+          node -e '
+            const fs = require("fs");
+            const xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <background android:drawable=\"@mipmap/ic_launcher_background\" />\n  <foreground android:drawable=\"@mipmap/ic_launcher_foreground\" />\n  <monochrome android:drawable=\"@mipmap/ic_launcher_monochrome\" />\n</adaptive-icon>\n";
+            for (const f of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
+              const p = "android/app/src/main/res/mipmap-anydpi-v26/" + f;
+              if (fs.existsSync("android/app/src/main/res/mipmap-anydpi-v26")) fs.writeFileSync(p, xml);
+            }
+          '
           test -f android/app/src/main/res/xml/daily_text_widget_info.xml
 
       - name: Configure Release Keystore (Secret or CI fallback keystore)

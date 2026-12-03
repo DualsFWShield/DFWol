@@ -238,3 +238,13 @@ html[data-dfws-app="dfwol"][data-ui-style="glass"] .mobile-bottom-nav.has-slidin
     bottom: calc(154px + env(safe-area-inset-bottom)) !important;
   }
 }
+
+:root[data-dfws-app="dfwol"] .jwl-gem-fab {
+  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+:root[data-dfws-app="dfwol"] .jwl-gem-fab.is-autohidden {
+  opacity: 0 !important;
+  transform: translateY(20px) scale(0.92) !important;
+  pointer-events: none !important;
+}
