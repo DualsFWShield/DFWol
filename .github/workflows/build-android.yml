@@ -89,16 +89,34 @@ jobs:
                 .toFile("assets/splash.png");
             })().catch((err) => { console.error(err); process.exit(1); });
           '
-          rm -f android/app/src/main/res/drawable/ic_launcher_monochrome.xml
+          rm -f android/app/src/main/res/drawable/ic_launcher_monochrome.xml android/app/src/main/res/drawable/ic_launcher_background.xml
           npx @capacitor/assets generate --android || true
           node -e '
             const fs = require("fs");
-            const xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <background android:drawable=\"@mipmap/ic_launcher_background\" />\n  <foreground android:drawable=\"@mipmap/ic_launcher_foreground\" />\n  <monochrome android:drawable=\"@mipmap/ic_launcher_monochrome\" />\n</adaptive-icon>\n";
-            for (const f of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
-              const p = "android/app/src/main/res/mipmap-anydpi-v26/" + f;
-              if (fs.existsSync("android/app/src/main/res/mipmap-anydpi-v26")) fs.writeFileSync(p, xml);
-            }
+            const path = require("path");
+            const sharp = require("sharp");
+            (async () => {
+              const mono = fs.readFileSync("icon-monochrome.svg");
+              const densities = { mdpi: 108, hdpi: 162, xhdpi: 216, xxhdpi: 324, xxxhdpi: 432 };
+              for (const [d, size] of Object.entries(densities)) {
+                const dir = path.join("android/app/src/main/res", "mipmap-" + d);
+                fs.mkdirSync(dir, { recursive: true });
+                await sharp(mono).resize(size, size).png().toFile(path.join(dir, "ic_launcher_monochrome.png"));
+                const bgOut = path.join(dir, "ic_launcher_background.png");
+                if (!fs.existsSync(bgOut)) {
+                  await sharp({ create: { width: size, height: size, channels: 4, background: "#111318" } }).png().toFile(bgOut);
+                }
+              }
+              const xml = "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<adaptive-icon xmlns:android=\"http://schemas.android.com/apk/res/android\">\n  <background android:drawable=\"@mipmap/ic_launcher_background\" />\n  <foreground android:drawable=\"@mipmap/ic_launcher_foreground\" />\n  <monochrome android:drawable=\"@mipmap/ic_launcher_monochrome\" />\n</adaptive-icon>\n";
+              const anydpi = "android/app/src/main/res/mipmap-anydpi-v26";
+              fs.mkdirSync(anydpi, { recursive: true });
+              for (const f of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
+                fs.writeFileSync(path.join(anydpi, f), xml);
+              }
+            })().catch((err) => { console.error(err); process.exit(1); });
           '
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png
+          test -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png
           test -f android/app/src/main/res/xml/daily_text_widget_info.xml
 
       - name: Configure Release Keystore (Secret or CI fallback keystore)
