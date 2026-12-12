@@ -3731,3 +3731,266 @@ button:not(:disabled):active,
   .sb-chat-thread { min-height: 290px; max-height: calc(100vh - 320px); }
   .sb-chat-form { flex-direction: column; }
 }
+
+/* ==========================================================================
+   Graphe Interactif des Connexions Bibliques
+   ========================================================================== */
+.bible-graph-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.bible-graph-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+.bible-graph-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.84rem;
+}
+.bg-bc-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 0.24rem 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bg-bc-btn.is-current {
+  background: var(--jw-blue);
+  color: #fff;
+  border-color: var(--jw-blue);
+}
+.bg-bc-sep { color: var(--text-muted); font-weight: 700; }
+.bible-graph-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.bg-select-sm {
+  width: auto;
+  min-width: 140px;
+  max-width: 210px;
+  padding: 0.36rem 0.55rem;
+  font-size: 0.8rem;
+}
+.bg-select-xs {
+  width: auto;
+  padding: 0.26rem 0.48rem;
+  font-size: 0.76rem;
+}
+.bg-search-sm {
+  flex: 1;
+  min-width: 140px;
+  padding: 0.36rem 0.6rem;
+  font-size: 0.8rem;
+}
+.bible-graph-filters .btn-group { flex-wrap: wrap; gap: 0.32rem; }
+.bible-graph-split {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 0.85rem;
+  align-items: stretch;
+}
+.bible-graph-stage {
+  position: relative;
+  min-height: 490px;
+  height: 540px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: none;
+}
+#bg-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+#bg-canvas:active { cursor: grabbing; }
+.bg-hud-top-left {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.65rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  pointer-events: none;
+  max-width: calc(100% - 125px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bg-hud-top-right {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  display: flex;
+  gap: 0.28rem;
+}
+.bg-hud-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: color-mix(in srgb, var(--bg-card) 90%, transparent);
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.bg-legend-bar {
+  position: absolute;
+  left: 0.55rem;
+  right: 0.55rem;
+  bottom: 0.55rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
+  padding: 0.34rem 0.58rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+.bg-leg-item { display: inline-flex; align-items: center; gap: 0.28rem; }
+.bg-leg-item i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.bg-leg-size-hint { margin-left: auto; font-weight: 700; color: var(--text-primary); }
+.bg-canvas-tooltip {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  padding: 0.35rem 0.6rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.76rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.bg-canvas-tooltip span { color: var(--text-secondary); font-size: 0.71rem; }
+.bible-graph-inspector {
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 0.85rem;
+  max-height: 540px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.bg-insp-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.72rem 0.8rem;
+}
+.bg-insp-card h3 { margin: 0.25rem 0 0.15rem; font-size: 1.05rem; }
+.bg-insp-card small { color: var(--text-secondary); font-size: 0.8rem; }
+.bg-degree-bar {
+  margin-top: 0.48rem;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+.bg-degree-bar span { display: block; height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+.bg-verse-quote {
+  margin: 0.45rem 0 0.2rem;
+  padding: 0.48rem 0.65rem;
+  border-left: 3px solid var(--jw-blue);
+  background: var(--bg-card-elevated);
+  border-radius: 6px;
+  font-size: 0.84rem;
+  line-height: 1.48;
+}
+.bg-verse-pills-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  max-height: 112px;
+  overflow-y: auto;
+  padding: 0.2rem 0;
+}
+.bg-insp-section h4 { margin: 0 0 0.42rem; font-size: 0.84rem; color: var(--text-secondary); }
+.bg-conn-list { display: flex; flex-direction: column; gap: 0.35rem; }
+.bg-conn-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.42rem 0.55rem;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+.bg-conn-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: none;
+  border: none;
+  text-align: left;
+  color: var(--text-primary);
+  cursor: pointer;
+  padding: 0;
+}
+.bg-conn-main strong { display: block; font-size: 0.84rem; }
+.bg-conn-main small { display: block; font-size: 0.73rem; color: var(--text-secondary); }
+.bg-conn-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.bg-conn-right { display: flex; align-items: center; gap: 0.28rem; flex-shrink: 0; }
+.bg-conn-right .btn-ghost {
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-elevated);
+  color: var(--text-primary);
+  opacity: 0.95;
+}
+.bg-conn-right .btn-ghost:hover { opacity: 1; border-color: var(--jw-blue); }
+.bg-conn-weight {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-card-elevated);
+  color: var(--text-secondary);
+}
+@media (max-width: 920px) {
+  .bible-graph-split { grid-template-columns: 1fr; }
+  .bible-graph-toolbar { padding: 0.48rem 0.55rem; gap: 0.36rem; }
+  .bible-graph-controls-row { gap: 0.32rem; }
+  .bg-select-sm { flex: 1 1 44%; min-width: 112px; max-width: none; padding: 0.32rem 0.45rem; font-size: 0.78rem; }
+  .bg-search-sm { flex: 1 1 100%; padding: 0.32rem 0.5rem; font-size: 0.78rem; }
+  .bible-graph-stage { min-height: 310px; height: 43vh; max-height: 410px; }
+  .bible-graph-inspector { max-height: none; }
+  .bg-legend-bar { font-size: 0.64rem; gap: 0.22rem 0.42rem; padding: 0.26rem 0.45rem; }
+}

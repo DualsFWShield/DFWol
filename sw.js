@@ -2,7 +2,7 @@
    DFWol Studio v3 — Service Worker PWA (Cache Hors-Ligne & Support Web Widgets)
    ========================================================================== */
 
-const CACHE_NAME = "dfwol-studio-cache-v17";
+const CACHE_NAME = "dfwol-studio-cache-v18";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   "./css/dfws-adapter.css",
   "./js/net-client.js",
   "./js/bible-data.js",
+  "./js/bible-graph.js",
   "./js/search-engine.js",
   "./js/audio-player.js",
   "./js/reader-engine.js",

@@ -473,6 +473,15 @@
     }
     window.dispatchEvent(new Event("dfwol:viewchange"));
 
+    if (tabId === "bible" && options.bibleSubtab) {
+      setBibleView(options.bibleSubtab, options.bibleBookNum || selectedBibleBookNum, {
+        fromHistory: Boolean(options.fromBack),
+        skipNavPush: true,
+        graphBookNum: options.graphBookNum,
+        graphChapter: options.graphChapter,
+        graphVerse: options.graphVerse
+      });
+    }
     if (tabId === "library" && window.DFWolLibrary) {
       window.DFWolLibrary.setLibraryView(options.libSubtab || window.DFWolLibrary.getActiveSubtab() || "publications", {
         fromHistory: Boolean(options.fromBack),
@@ -602,6 +611,10 @@
     }
 
     if (state.activeTab === "bible" && activeBibleSubtab !== "books") {
+      if (activeBibleSubtab === "graph" && window.DFWolBibleGraph?.canGoBack?.()) {
+        const stepped = await window.DFWolBibleGraph.goBack();
+        if (stepped) return;
+      }
       if (activeBibleSubtab === "reader") {
         setBibleView("chapters", selectedBibleBookNum, { fromHistory: true, skipNavPush: true });
       } else {
@@ -881,6 +894,9 @@
 
     if (window.DFWolLibrary) {
       window.DFWolLibrary.refreshForLanguage(lang);
+    }
+    if (window.DFWolBibleGraph?.refreshForLanguage) {
+      window.DFWolBibleGraph.refreshForLanguage();
     }
     if (state.activeTab === "meetings" && activeMeetingsView === "week") {
       loadMeetingsForOffset(meetingsWeekOffset);
@@ -1210,7 +1226,7 @@
     activeBibleSubtab = viewName;
     if (bookNum) selectedBibleBookNum = Number(bookNum);
 
-    const viewIds = ["books", "chapters", "reader", "batch", "appendices"];
+    const viewIds = ["books", "chapters", "reader", "graph", "batch", "appendices"];
     viewIds.forEach((v) => {
       document.getElementById(`bible-view-${v}`)?.classList.toggle("hidden", v !== viewName);
     });
@@ -1234,12 +1250,27 @@
       backBtn?.classList.remove("hidden");
       if (topTitle) topTitle.textContent = bookName;
       if (topSub) topSub.textContent = studyTitle;
+      const gLbl = document.getElementById("bible-book-graph-label");
+      if (gLbl) {
+        gLbl.textContent =
+          state.lang === "en" ? `Connection graph for ${bookName}` : `Graphe des connexions · ${bookName}`;
+      }
       renderBibleChaptersGrid(selectedBibleBookNum);
     } else if (viewName === "reader") {
       backBtn?.classList.remove("hidden");
       const curCh = window.DFWolReader?.getCurrentBibleState()?.chapter || 1;
       if (topTitle) topTitle.textContent = `${bookName} ${curCh}`;
       if (topSub) topSub.textContent = studyTitle;
+    } else if (viewName === "graph") {
+      backBtn?.classList.remove("hidden");
+      if (topTitle) topTitle.textContent = state.lang === "en" ? "Bible Graph" : "Graphe biblique";
+      if (topSub) topSub.textContent = state.lang === "en" ? "Books · Chapters · Verses" : "Livres · Chapitres · Versets";
+      window.DFWolBibleGraph?.onShow({
+        bookNum: options.graphBookNum,
+        chapter: options.graphChapter,
+        verse: options.graphVerse,
+        skipHistory: Boolean(options.fromHistory)
+      });
     } else {
       backBtn?.classList.add("hidden");
       if (topTitle) topTitle.textContent = studyTitle;
@@ -1697,6 +1728,7 @@
     const cmds = [
       { label: "⚡ Accueil & Texte du Jour", fn: () => switchTab("dashboard") },
       { label: "📖 Bible d'étude & Multi-versets", fn: () => switchTab("bible") },
+      { label: "🕸️ Graphe des connexions bibliques (Livres / Chapitres / Versets)", fn: () => switchTab("bible", { bibleSubtab: "graph" }) },
       { label: "📚 Bibliothèque (Publications, Vidéos, Audio)", fn: () => switchTab("library", { libSubtab: "publications" }) },
       { label: "📰 Actualités & Nouveautés JW.org", fn: () => switchTab("library", { libSubtab: "news" }) },
       { label: "📚 Glossaire des termes bibliques (nwtstg)", fn: () => openWolPubQuick("nwtstg") },
@@ -2414,7 +2446,11 @@
       });
     });
 
-    document.getElementById("btn-bible-back")?.addEventListener("click", () => {
+    document.getElementById("btn-bible-back")?.addEventListener("click", async () => {
+      if (activeBibleSubtab === "graph" && window.DFWolBibleGraph?.canGoBack?.()) {
+        const stepped = await window.DFWolBibleGraph.goBack();
+        if (stepped) return;
+      }
       const bStack = inTabStacks.bible;
       if (bStack && bStack.length > 0) {
         restoreNavSnapshot(bStack.pop());
@@ -2483,6 +2519,15 @@
       if (window.DFWolReader && typeof window.DFWolReader.openBibleBookIntro === "function") {
         window.DFWolReader.openBibleBookIntro(selectedBibleBookNum, state.lang);
       }
+    });
+    document.getElementById("btn-bible-chapters-graph")?.addEventListener("click", () => {
+      setBibleView("graph", selectedBibleBookNum, { graphBookNum: selectedBibleBookNum });
+    });
+    document.getElementById("btn-bible-reader-graph")?.addEventListener("click", () => {
+      const cur = window.DFWolReader?.getCurrentBibleState?.();
+      const b = cur?.bookNum || selectedBibleBookNum || 19;
+      const c = cur?.chapter || 1;
+      setBibleView("graph", b, { graphBookNum: b, graphChapter: c, graphVerse: cur?.verse || 0 });
     });
 
     document.querySelectorAll("[data-open-bible-pub]").forEach((btn) => {
@@ -3250,6 +3295,7 @@
     });
 
     window.DFWolAudio.init();
+    window.DFWolBibleGraph && window.DFWolBibleGraph.init();
     window.DFWolReader.initReaderControls();
     window.DFWolVideo.init();
     window.DFWolExport && window.DFWolExport.init();
