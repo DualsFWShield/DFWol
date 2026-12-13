@@ -3066,6 +3066,19 @@
     };
 
     const deliverExport = async (content, filename, mimeType) => {
+      const nativeSaver = window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.DFWSLauncher?.saveFile;
+      if (typeof nativeSaver === "function") {
+        try {
+          await nativeSaver({
+            filename,
+            mimeType: String(mimeType || "application/json").split(";")[0].trim(),
+            data: content,
+            encoding: "utf8"
+          });
+          showToast(`Fichier ${filename} enregistré !`);
+          return;
+        } catch (_) {}
+      }
       const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
       if (window.DFWolNet && window.DFWolNet.isNativeCapacitor() && capShare && typeof capShare.share === "function") {
         try {
