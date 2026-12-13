@@ -72,7 +72,7 @@ public class DailyTextWidgetPlugin extends Plugin {
         ctx.getSharedPreferences("dfwol_glyph", Context.MODE_PRIVATE)
             .edit()
             .putString("widget_data_json", data != null ? data.toString() : "{}")
-            .apply();
+            .commit();
         DFWolGlyphWidgetProvider.updateAllWidgets(ctx);
         JSObject ret = new JSObject();
         ret.put("updated", true);

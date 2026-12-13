@@ -798,6 +798,14 @@
       ringEl.style.strokeDashoffset = `${(circ * (1 - ratio)).toFixed(2)}`;
     }
     if (pctEl) pctEl.textContent = `${pctRounded}%`;
+    try {
+      const dtw = window.Capacitor?.Plugins?.DailyTextWidget;
+      if (dtw?.updateGlyphState) {
+        const now = new Date();
+        const shortDate = `${String(now.getDate()).padStart(2, "0")}/${String(now.getMonth() + 1).padStart(2, "0")}`;
+        dtw.updateGlyphState({ streakDays: Number(streak) || 1, readingPct: pctRounded, shortDate }).catch(() => {});
+      }
+    } catch (_) {}
 
     const dashProgEl = document.getElementById("dash-reading-progress");
     if (dashProgEl) dashProgEl.textContent = `${totalRead} / 1189 ch.`;

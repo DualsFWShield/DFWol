@@ -396,13 +396,15 @@ window.DFWolDailyText = (function () {
         if (window.Capacitor.Plugins.DailyTextWidget && typeof window.Capacitor.Plugins.DailyTextWidget.refreshWidget === "function") {
           await window.Capacitor.Plugins.DailyTextWidget.refreshWidget(widgetPayload);
           if (typeof window.Capacitor.Plugins.DailyTextWidget.updateGlyphState === "function") {
-            let streakDays = 1;
+            let streakDays = Number(window.DFWolStudy?.updateAndGetStreak?.() || 1) || 1;
             let readingPct = 0;
             try {
               const st = JSON.parse(localStorage.getItem("dfwol_studio_state_v3") || "{}");
-              streakDays = Number(st?.streak?.count || st?.studyStreak || 1) || 1;
-              const readArr = Array.isArray(st?.bibleReadChapters) ? st.bibleReadChapters : [];
-              readingPct = Math.min(100, Math.round((readArr.length / 1189) * 100));
+              let totalRead = 0;
+              Object.values(st?.readingProgress || {}).forEach((arr) => {
+                if (Array.isArray(arr)) totalRead += arr.length;
+              });
+              readingPct = Math.min(100, Math.round((totalRead / 1189) * 100));
             } catch (_) {}
             const now = new Date();
             const shortDate = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0");

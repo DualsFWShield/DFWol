@@ -41,10 +41,7 @@ public class DFWolGlyphWidgetProvider extends AppWidgetProvider {
         if (mgr == null) return;
         int[] ids = mgr.getAppWidgetIds(new ComponentName(context, DFWolGlyphWidgetProvider.class));
         if (ids != null && ids.length > 0) {
-            Intent intent = new Intent(context, DFWolGlyphWidgetProvider.class);
-            intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-            intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-            context.sendBroadcast(intent);
+            new DFWolGlyphWidgetProvider().onUpdate(context, mgr, ids);
         }
     }
 
