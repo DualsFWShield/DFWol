@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -61,6 +62,40 @@ public class DailyTextWidgetPlugin extends Plugin {
         JSObject ret = new JSObject();
         ret.put("updated", true);
         ret.put("widgetCount", ids != null ? ids.length : 0);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void updateGlyphState(PluginCall call) {
+        Context ctx = getContext();
+        JSObject data = call.getData();
+        ctx.getSharedPreferences("dfwol_glyph", Context.MODE_PRIVATE)
+            .edit()
+            .putString("widget_data_json", data != null ? data.toString() : "{}")
+            .apply();
+        DFWolGlyphWidgetProvider.updateAllWidgets(ctx);
+        JSObject ret = new JSObject();
+        ret.put("updated", true);
+        call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void requestPinWidget(PluginCall call) {
+        Context ctx = getContext();
+        String kind = call.getString("kind", "daily");
+        boolean supported = false;
+        boolean requested = false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(ctx);
+            if (mgr != null && mgr.isRequestPinAppWidgetSupported()) {
+                supported = true;
+                Class<?> cls = "glyph".equalsIgnoreCase(kind) ? DFWolGlyphWidgetProvider.class : DailyTextWidgetProvider.class;
+                requested = mgr.requestPinAppWidget(new ComponentName(ctx, cls), null, null);
+            }
+        }
+        JSObject ret = new JSObject();
+        ret.put("supported", supported);
+        ret.put("requested", requested);
         call.resolve(ret);
     }
 }

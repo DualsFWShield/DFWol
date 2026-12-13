@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(DailyTextWidgetPlugin.class);
         registerPlugin(NeuralTtsPlugin.class);
+        registerPlugin(GlyphMatrixPlugin.class);
         registerPlugin(DFWSLauncherPlugin.class);
         handleWidgetLaunchIntent(getIntent(), false);
         super.onCreate(savedInstanceState);

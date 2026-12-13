@@ -156,3 +156,73 @@ if (fs.existsSync(BUILD_GRADLE)) {
   fs.writeFileSync(BUILD_GRADLE, gradle, "utf8");
   console.log(`[DFWol] build.gradle mis à jour (versionCode=${versionCode}, versionName=${versionName}).`);
 }
+
+
+// Nothing Glyph Matrix SDK + Toy + 2x2 Glyph Widget
+const aarSrc = path.join(NATIVE_ANDROID, "libs", "GlyphMatrixSDK.aar");
+const aarDstDir = path.join(ROOT, "android", "app", "libs");
+if (fs.existsSync(aarSrc)) {
+  fs.mkdirSync(aarDstDir, { recursive: true });
+  fs.copyFileSync(aarSrc, path.join(aarDstDir, "GlyphMatrixSDK.aar"));
+}
+if (fs.existsSync(manifestPath)) {
+  let m = fs.readFileSync(manifestPath, "utf8");
+  if (!m.includes("xmlns:tools=")) m = m.replace("<manifest ", '<manifest xmlns:tools="http://schemas.android.com/tools" ');
+  if (!m.includes('tools:overrideLibrary="com.nothing.thirdparty"')) {
+    m = m.replace("<application", '<uses-sdk tools:overrideLibrary="com.nothing.thirdparty" />\n    <uses-permission android:name="com.nothing.ketchum.permission.ENABLE" />\n    <uses-permission android:name="android.permission.VIBRATE" />\n    <application');
+  }
+  if (m.includes("<queries>") && !m.includes('<package android:name="com.nothing.thirdparty"')) {
+    m = m.replace("<queries>", '<queries>\n        <package android:name="com.nothing.thirdparty" />');
+  }
+  if (!m.includes("NothingKey")) {
+    m = m.replace("</application>", '        <meta-data android:name="NothingKey" android:value="test" />\n    </application>');
+  }
+  if (!m.includes("DFWolGlyphToyService")) {
+    m = m.replace("</application>", `        <service
+            android:name=".DFWolGlyphToyService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.nothing.glyph.TOY" />
+            </intent-filter>
+            <meta-data android:name="com.nothing.glyph.toy.name" android:resource="@string/glyph_toy_name" />
+            <meta-data android:name="com.nothing.glyph.toy.image" android:resource="@drawable/ic_glyph_toy_dfwol" />
+            <meta-data android:name="com.nothing.glyph.toy.summary" android:resource="@string/glyph_toy_summary" />
+            <meta-data android:name="com.nothing.glyph.toy.aod_support" android:value="1" />
+        </service>
+        <receiver
+            android:name=".DFWolGlyphWidgetProvider"
+            android:exported="true"
+            android:label="DFWol Glyph">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="org.dfwol.app.ACTION_GLYPH_CYCLE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/dfwol_glyph_widget_info" />
+        </receiver>
+    </application>`);
+  }
+  fs.writeFileSync(manifestPath, m, "utf8");
+}
+if (fs.existsSync(BUILD_GRADLE)) {
+  let g = fs.readFileSync(BUILD_GRADLE, "utf8");
+  if (!g.includes("GlyphMatrixSDK.aar")) {
+    g = g.replace(/dependencies\s*\{/, "dependencies {\n    implementation files('libs/GlyphMatrixSDK.aar')");
+    fs.writeFileSync(BUILD_GRADLE, g, "utf8");
+  }
+}
+const proguardPath = path.join(ROOT, "android", "app", "proguard-rules.pro");
+const pgRules = "\n-keep class com.nothing.ketchum.** { *; }\n-dontwarn com.nothing.ketchum.**\n-keep class com.nothing.thirdparty.** { *; }\n-dontwarn com.nothing.thirdparty.**\n-keepclassmembers class * extends com.getcapacitor.Plugin {\n    @com.getcapacitor.PluginMethod <methods>;\n}\n";
+if (fs.existsSync(proguardPath)) {
+  const pg = fs.readFileSync(proguardPath, "utf8");
+  if (!pg.includes("com.nothing.ketchum")) fs.writeFileSync(proguardPath, pg + pgRules, "utf8");
+} else {
+  fs.writeFileSync(proguardPath, pgRules, "utf8");
+}
+const rootGradlePath = path.join(ROOT, "android", "build.gradle");
+if (fs.existsSync(rootGradlePath)) {
+  let rg = fs.readFileSync(rootGradlePath, "utf8");
+  if (!rg.includes("maven-central.storage-download.googleapis.com")) {
+    rg = rg.replace(/mavenCentral\(\)/g, "maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }\n        mavenCentral()");
+    fs.writeFileSync(rootGradlePath, rg, "utf8");
+  }
+}
